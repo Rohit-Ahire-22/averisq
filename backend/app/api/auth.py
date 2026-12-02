@@ -4,6 +4,11 @@ from sqlalchemy.orm import Session
 
 from app.db.database import get_db
 from app.schemas.user import UserCreate, UserRead, UserLogin, TokenResponse
+from app.services.rate_limit import (
+    LOGIN_POLICY,
+    REGISTER_POLICY,
+    enforce_ip_rate_limit,
+)
 from app.services.auth import register_user, authenticate_user
 
 from app.core.security import create_access_token
@@ -18,10 +23,16 @@ router = APIRouter(
     "/register",
     response_model=UserRead,
     status_code=status.HTTP_201_CREATED,
+    responses={
+        status.HTTP_409_CONFLICT: {
+            "description": "Email already registered"
+        },
+    },
 )
 def register(
     user_data: UserCreate,
     db: Session = Depends(get_db),
+    _rate_limit: None = Depends(enforce_ip_rate_limit(REGISTER_POLICY)),
 ):
     try:
         user = register_user(db, user_data)
@@ -37,10 +48,16 @@ def register(
     "/login",
     response_model=TokenResponse,
     status_code=status.HTTP_200_OK,
+    responses={
+        status.HTTP_401_UNAUTHORIZED: {
+            "description": "Invalid email or password"
+        },
+    },
 )
 def login(
     user_data: UserLogin,
     db: Session = Depends(get_db),
+    _rate_limit: None = Depends(enforce_ip_rate_limit(LOGIN_POLICY)),
 ):
     try:
         user = authenticate_user(db, user_data)
@@ -57,6 +74,6 @@ def login(
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=str(exc),
+            detail="Invalid email or password",
             headers={"WWW-Authenticate": "Bearer"},
-        )
+        ) from exc

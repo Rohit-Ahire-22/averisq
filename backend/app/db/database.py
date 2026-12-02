@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
 from app.core.config import settings
@@ -32,6 +32,20 @@ def get_db():
     except Exception:
         db.rollback()
         raise
+
+    finally:
+        db.close()
+
+
+def check_database_connectivity() -> bool:
+    db = SessionLocal()
+
+    try:
+        db.execute(text("SELECT 1"))
+        return True
+
+    except Exception:
+        return False
 
     finally:
         db.close()

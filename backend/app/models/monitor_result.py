@@ -39,7 +39,7 @@ class MonitorResult(Base):
 
     monitor_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
-        ForeignKey("monitors.id", ondelete="CASCADE"),
+        ForeignKey("monitors.id", ondelete="CASCADE", name="fk_result_monitor"),
         nullable=False
     )
 

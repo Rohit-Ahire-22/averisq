@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.core.security import hash_password, verify_password
 from app.models.user import User
+from app.services.email_preferences import get_or_create_preferences
 from app.schemas.user import UserCreate,UserLogin
 
 
@@ -30,6 +31,8 @@ def register_user(db: Session, user_data: UserCreate) -> User:
 
     # 3. Save the user to the database
     db.add(user)
+    db.flush()
+    get_or_create_preferences(db, user.id)
 
     try:
         db.commit()

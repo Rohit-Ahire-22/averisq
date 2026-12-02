@@ -1,4 +1,5 @@
 from pwdlib import PasswordHash
+from pwdlib.exceptions import UnknownHashError
 
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
@@ -13,7 +14,10 @@ def hash_password(password: str) -> str:
     return password_hash.hash(password)
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return password_hash.verify(plain_password, hashed_password)
+    try:
+        return password_hash.verify(plain_password, hashed_password)
+    except UnknownHashError:
+        return False
 
 def create_access_token(user_id: UUID) -> str:
     now = datetime.now(timezone.utc)
