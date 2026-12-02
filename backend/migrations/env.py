@@ -1,9 +1,13 @@
+import os
 from logging.config import fileConfig
-from app.db.database import DATABASE_URL
-from sqlalchemy import engine_from_config
-from sqlalchemy import pool
-from sqlalchemy import create_engine
+
 from alembic import context
+from sqlalchemy import create_engine, pool
+from sqlalchemy.engine import make_url
+
+from app.db.base import Base
+from app.db.database import DATABASE_URL
+import app.models  # noqa: F401 - registers every model on Base.metadata
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
@@ -16,11 +20,26 @@ if config.config_file_name is not None:
 
 # add your model's MetaData object here
 # for 'autogenerate' support
-# from myapp import mymodel
-# target_metadata = mymodel.Base.metadata
-from app.db.base import Base
-from app.models import User, Monitor, MonitorResult
 target_metadata = Base.metadata
+
+PROTECTED_DATABASE_NAME = "sentinel_db"
+ALLOW_PROTECTED_MIGRATIONS_ENV = "AVERISQ_ALLOW_PROTECTED_MIGRATIONS"
+
+
+def _assert_safe_migration_target(url: str) -> None:
+    """Refuse to run migrations against the production database by accident."""
+    database_name = make_url(url).database
+
+    if (
+        database_name == PROTECTED_DATABASE_NAME
+        and os.getenv(ALLOW_PROTECTED_MIGRATIONS_ENV) != "1"
+    ):
+        raise RuntimeError(
+            f"Refusing to run Alembic against protected database "
+            f"'{PROTECTED_DATABASE_NAME}'. Set "
+            f"{ALLOW_PROTECTED_MIGRATIONS_ENV}=1 only for an intentional, "
+            f"reviewed migration."
+        )
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:
@@ -41,6 +60,7 @@ def run_migrations_offline() -> None:
 
     """
     url = DATABASE_URL
+    _assert_safe_migration_target(url)
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -59,6 +79,8 @@ def run_migrations_online() -> None:
     and associate a connection with the context.
 
     """
+    _assert_safe_migration_target(DATABASE_URL)
+
     connectable = create_engine(
         DATABASE_URL,
         poolclass=pool.NullPool,
