@@ -1,0 +1,59 @@
+# Version control and repository metadata
+.git
+.gitignore
+**/.git
+**/.gitignore
+
+# Python environments, bytecode, and tool caches
+**/.venv
+**/venv
+**/env
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.coverage
+**/htmlcov
+
+# Environment files and secrets: never enter the build context
+.env
+.env.*
+**/.env
+**/.env.*
+**/*.env
+**/*.env.*
+**/*secret*
+**/*password*
+**/*.pem
+**/*.key
+
+# Local database and generated artifacts
+**/*.db
+**/*.sqlite
+**/*.sqlite3
+**/*.dump
+**/*.dat
+/data
+**/*.log
+**/*.egg-info
+**/build
+**/dist
+
+# Tests are not needed in the runtime image
+backend/tests
+
+# IDE and operating-system files
+**/.idea
+**/.vscode
+**/.DS_Store
+**/Thumbs.db
+
+# Repository documentation and Compose files are not needed in the image
+README.md
+DOCKER.md
+docs
+compose.yaml
+compose.override.yaml
+docker-compose.yaml
+docker-compose.yml

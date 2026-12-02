@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 !**/.env.example
+!.env.docker.example
 
 # Python virtual environments
 venv/
@@ -28,7 +29,16 @@ build/
 dist/
 *.egg-info/
 
+# Local database backups
+*.dump
+
+# Unrelated local binary data files
+/data/
+
 # IDE and operating system files
 .idea/
 .DS_Store
 Thumbs.db
+
+# Test log artifacts
+*-phase4.log
