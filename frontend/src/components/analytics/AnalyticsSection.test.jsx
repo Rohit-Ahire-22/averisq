@@ -169,10 +169,10 @@ describe('AnalyticsSection', () => {
     expect(screen.getAllByText('Primary API').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Healthy').length).toBeGreaterThan(0)
     expect(
-      screen.getByRole('img', { name: 'Observed uptime trend with 2 data points' }),
+      screen.getByRole('img', { name: 'Observed uptime trend with 3 data points' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('img', { name: 'Checks by status with 2 buckets' }),
+      screen.getByRole('img', { name: 'Checks by status with 3 buckets' }),
     ).toBeInTheDocument()
   })
 
@@ -180,7 +180,7 @@ describe('AnalyticsSection', () => {
     renderSection()
 
     const uptime = screen.getByRole('img', {
-      name: 'Observed uptime trend with 2 data points',
+      name: 'Observed uptime trend with 3 data points',
     })
     expect(uptime.querySelector('[data-chart-line="step"]')).not.toBeNull()
 

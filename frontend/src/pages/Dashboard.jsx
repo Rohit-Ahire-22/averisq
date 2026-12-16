@@ -364,7 +364,7 @@ export default function Dashboard() {
           <button
             type="button"
             onClick={openCreateForm}
-            className="shrink-0 rounded-lg bg-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400"
+            className="rounded-lg bg-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400"
           >
             New monitor
           </button>
@@ -408,15 +408,29 @@ export default function Dashboard() {
             <button
               type="button"
               onClick={() => loadMonitors(offsetRef.current)}
-              className="rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
+              className="rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
             >
               Retry
             </button>
           </div>
         ) : null}
 
-        {!isLoading && !listError && monitors.length === 0 ? (
+   {!isLoading && !listError && monitors.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-700 bg-slate-900/40 p-10 text-center">
+            <div className="h-12 w-12 rounded-full border border-slate-800/50 mx-auto mb-4 flex items-center justify-center">
+              <svg
+                className="h-6 w-6 text-slate-500"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 3v2m6 14v2m6-8v2M7 7h.01M12 7h.01M17 7h.01M7 12h.01M12 12h.01M17 12h.01M7 17h.01M12 17h.01M17 17h.01M3 11l12 4l-3 9l-9-2v4h12v-4L3 11z" />
+              </svg>
+            </div>
             <h2 className="text-lg font-semibold text-slate-100">No monitors yet</h2>
             <p className="mt-2 text-sm text-slate-400">
               Use New monitor to add the first API you want Averisq to check.
@@ -424,8 +438,8 @@ export default function Dashboard() {
           </div>
         ) : null}
 
-        {!isLoading && !listError && monitors.length > 0 ? (
-          <>
+ {!isLoading && !listError && monitors.length > 0 ? (
+          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-6">
             <MonitorCardList
               monitors={monitors}
               busyId={isDeleting ? deleteTarget?.id : null}
@@ -440,7 +454,7 @@ export default function Dashboard() {
               onPrevious={() => loadMonitors(Math.max(0, offset - PAGE_SIZE))}
               onNext={() => loadMonitors(offset + PAGE_SIZE)}
             />
-          </>
+          </section>
         ) : null}
       </section>
 

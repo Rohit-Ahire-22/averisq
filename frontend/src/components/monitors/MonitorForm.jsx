@@ -505,7 +505,7 @@ export default function MonitorForm({
               value={values.request_headers}
               onChange={handleChange}
               error={errors.request_headers || fieldErrors.request_headers}
-              placeholder={'{"X-Environment":"production"}'}
+              placeholder="X-Environment: production"
               disabled={isSubmitting}
               description="Authorization, cookies, secrets and token-like headers are blocked."
             />
@@ -517,7 +517,7 @@ export default function MonitorForm({
                 value={values.request_body}
                 onChange={handleChange}
                 error={errors.request_body || fieldErrors.request_body}
-                placeholder={'{"probe":true}'}
+                placeholder="Leave empty for 2xx or 3xx"
                 disabled={isSubmitting}
                 rows={4}
                 description={

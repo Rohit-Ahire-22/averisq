@@ -172,3 +172,90 @@
     transition: none !important;
   }
 }
+
+/* ============ DESIGN TOKENS ============ */
+/* Color palette - extended from Tailwind's brand-500 */
+:root {
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-300: #93c5fd;
+  --color-brand-400: #60a5fa;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-800: #1e40af;
+  --color-brand-900: #1e3a8a;
+
+  /* Depth layers - premium dark foundation */
+  --color-depth-950: #020617;
+  --color-depth-900: #0b1120;
+  --color-depth-800: #1e293b;
+  --color-depth-700: #3b4252;
+
+  /* Ink - text on dark backgrounds */
+  --color-ink-200: #e2e8f0;
+  --color-ink-400: #94a3b8;
+  --color-ink-600: #475569;
+  --color-ink-800: #2d3748;
+
+  /* Line/rule color */
+  --color-line: #1e293b;
+
+  /* Semantic status colors - strictly for status indicators */
+  --color-emerald: #10b981;
+  --color-amber: #f59e0b;
+  --color-rose: #ef4444;
+}
+
+/* ============ ANIMATION KEYFRAMES ============ */
+
+@keyframes hero-dashboard-enter {
+  from { opacity: 0; transform: scale(0.95) translateY(12px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes hero-headline-enter {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes status-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+@keyframes bar-rise {
+  from { opacity: 0; transform: translateY(8px) scaleY(0.5); }
+  to { opacity: 1; transform: translateY(0) scaleY(1); }
+}
+
+@keyframes check-point-enter {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes incident-slide-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes incident-slide-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-8px); }
+}
+
+@keyframes graph-draw {
+  from { stroke-dashoffset: 1000; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Reduced-motion friendly versions */
+@media (prefers-reduced-motion: reduce) {
+  .no-animation,
+  .no-animation * {
+    animation: none !important;
+    transition: none !important;
+    transition-delay: 0 !important;
+  }
+}

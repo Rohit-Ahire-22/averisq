@@ -380,7 +380,7 @@ export default function StatusPages() {
                                 draft.monitor_ids.length >=
                                   ACCOUNT_LIMITS.monitorsPerStatusPage)
                             }
-                            className="h-4 w-4 rounded border-slate-600 bg-slate-900 text-sky-500 focus:ring-sky-500 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="h-4 w-4 rounded border-slate-600 bg-slate-900 text-sky-500 focus-visible:ring-2 focus-visible:ring-sky-500 disabled:cursor-not-allowed disabled:opacity-50"
                           />
                           <span className="min-w-0 break-words">{monitor.name}</span>
                         </label>
@@ -401,7 +401,7 @@ export default function StatusPages() {
                     checked={draft.is_published}
                     onChange={(event) => changeField('is_published', event.target.checked)}
                     disabled={saving}
-                    className="mt-1 h-4 w-4 rounded border-slate-600 bg-slate-900 text-sky-500 focus:ring-sky-500"
+                    className="mt-1 h-4 w-4 rounded border-slate-600 bg-slate-900 text-sky-500 focus-visible:ring-2 focus-visible:ring-sky-500"
                   />
                   <span>
                     <span className="block text-sm font-medium text-slate-100">Publish this status page</span>

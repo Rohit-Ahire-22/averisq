@@ -11,15 +11,23 @@ export default function NotificationItem({
   isMarking = false,
 }) {
   const isRead = notification.is_read === true
+  const isIncidentOpened = notification.event_type === 'INCIDENT_OPENED'
+  const isCritical = isIncidentOpened && !isRead
+  const prefersReducedMotion =
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      : false
 
   return (
     <article
       aria-label={`Notification ${notification.id}`}
-      className={`rounded-xl border p-4 sm:p-5 ${
+      className={`rounded-xl border p-4 sm:p-5 transition-colors ${
         isRead
-          ? 'border-slate-800 bg-slate-900/40'
-          : 'border-sky-500/50 bg-slate-900/80'
-      }`}
+          ? 'bg-slate-900/40'
+          : isCritical
+            ? 'bg-rose-500/10 border-rose-500/20 ring-rose-500/20'
+            : 'bg-slate-900/80 border-sky-500/20'
+      }${!prefersReducedMotion ? ' hover:bg-slate-900/90 transition-colors' : ''}`}
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-3">

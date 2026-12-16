@@ -48,7 +48,7 @@ Copy from templates (`backend/.env.example`, `frontend/.env.example`, `.env.dock
 
 ## 4. Migration Strategy
 
-- **Sole Current Head**: `e5c9a7b1d3f2` (following `9c4e7a1b2d60`).
+- **Sole Current Head**: `30877432d102` (following `e5c9a7b1d3f2`; corrective migration, explicitly irreversible downgrade).
 - **Pre-Migration Backup**: Always take a `pg_dump` backup outside the repository before applying migrations to a production database.
 - **Explicit Execution**: Migrations never run automatically on `api` startup. Run `alembic upgrade head` explicitly (`docker compose --profile tools run --rm migrate` or from `backend/`).
 - **Protected DB Guard**: `backend/migrations/env.py` blocks migrations against `sentinel_db` unless `AVERISQ_ALLOW_PROTECTED_MIGRATIONS=1` is set intentionally for a reviewed rollout.

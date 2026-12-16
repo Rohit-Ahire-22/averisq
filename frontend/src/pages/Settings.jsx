@@ -178,7 +178,7 @@ export default function Settings() {
           <button
             type="button"
             onClick={load}
-            className="rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            className="rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
           >
             Retry
           </button>
@@ -276,25 +276,33 @@ export default function Settings() {
               <h2 id="email-preferences-heading" className="text-lg font-semibold text-slate-100">
                 Email notification preferences
               </h2>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="mt-1 text-sm leading-6 text-slate-400">
                 These settings affect email only. In-app notifications, unread counts, and real-time toasts are unchanged.
               </p>
               {!status?.email_verified ? (
-                <div className="mt-4">
-                  <Notice tone="info">
+                <div className="mt-3 rounded-lg border border-rose-500/40 bg-rose-500/10 p-4 space-y-2">
+                  <Notice tone="error">
                     Verify your account email address before incident email notifications can be delivered.
                   </Notice>
+                  <p className="text-xs text-rose-300">
+                    Email notifications require a verified address. Update your email profile first.
+                  </p>
                 </div>
               ) : null}
 
               <form onSubmit={handleSave} className="mt-6 space-y-4">
                 <Toggle
                   label="Master email notifications"
-                  description="Turn all incident email off or on. This does not affect in-app notifications."
+                  description="Turn all incident email notifications on or off. Does not affect in-app notifications or real-time toasts."
                   checked={draft.master_enabled}
                   disabled={saving}
                   onChange={handleMasterChange}
                 />
+                <div className="mt-3 rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 space-y-2">
+                  <p className="text-xs text-amber-300">
+                    Incident-specific emails require master notifications to be enabled.
+                  </p>
+                </div>
                 <Toggle
                   label="Incident opened emails"
                   description="Email me when a monitor incident opens."

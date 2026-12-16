@@ -11,10 +11,10 @@ export const CHART_COLORS = Object.freeze({
   muted: '#cbd5e1',
   cyan: '#22d3ee',
   blue: '#60a5fa',
-  emerald: '#34d399',
+  emerald: '#10b981',
   teal: '#2dd4bf',
-  amber: '#fbbf24',
-  coral: '#fb7185',
+  amber: '#f59e0b',
+  rose: '#ef4444',
 })
 
 export const CHART_DIMENSIONS = Object.freeze({

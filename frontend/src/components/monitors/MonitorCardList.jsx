@@ -12,7 +12,7 @@ export default function MonitorCardList({ monitors, onEdit, onDelete, busyId }) 
       {monitors.map((monitor) => (
         <article
           key={monitor.id}
-          className={`rounded-xl border p-5 transition hover:ring-1 hover:ring-slate-600/60 ${getMonitorMethodCardClasses(monitor.method)}`}
+          className={`rounded-xl border p-5 transition transition-colors hover:border-emerald-500/40 hover:bg-emerald-500/10 focus-within:ring-1 focus-within:ring-emerald-500/20 hover:ring-1 hover:ring-slate-600/60 border-slate-800 bg-slate-900/60 ${getMonitorMethodCardClasses(monitor.method)}`}
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">

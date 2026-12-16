@@ -11,7 +11,7 @@ export default function MonitorInfoCard({ monitor }) {
   return (
     <section
       aria-labelledby="monitor-info-heading"
-      className={`rounded-xl border p-5 sm:p-6 ${getMonitorMethodCardClasses(monitor.method)}`}
+      className={`rounded-xl border p-5 sm:p-6 shadow-[inset_4px_0_0_rgba(245,158,11,0.9)] ${getMonitorMethodCardClasses(monitor.method)}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">

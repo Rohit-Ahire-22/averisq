@@ -71,7 +71,8 @@ All revisions live in `backend/migrations/versions/`:
 10. `4f1a2b3c4d5e` → `d4e6f8a9b0c2` — Phase 4 limits, `rate_limit_counters`, `daily_monitor_stats`, `retention_state`.
 11. `7a9d2c4e6f81` → `4f1a2b3c4d5e` — Add monitor schedule/claim columns.
 12. `9c4e7a1b2d60` → `7a9d2c4e6f81` — Harden retention cursor bootstrap and insert-guard trigger (`trg_monitor_results_retention_cursor`).
-13. **`e5c9a7b1d3f2`** → `9c4e7a1b2d60` (**Current Sole Head**) — Add `monitor_result_processing` table and `daily_monitor_stats.response_time_samples`.
+13. **`e5c9a7b1d3f2`** → `9c4e7a1b2d60` — Add `monitor_result_processing` table and `daily_monitor_stats.response_time_samples`.
+14. **`30877432d102`** → `e5c9a7b1d3f2` (**Current Sole Head**) — Restore retention cursor baseline row (corrective migration; downgrade is explicitly irreversible).
 
 ### 1.4 Migration Safety & Workflows
 

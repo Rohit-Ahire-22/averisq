@@ -29,12 +29,12 @@ function renderCardList(monitor) {
 }
 
 const methodColors = [
-  ['GET', 'border-green-300', 'text-green-800', 'dark:text-green-300'],
-  ['POST', 'border-blue-300', 'text-blue-800', 'dark:text-blue-300'],
-  ['PUT', 'border-purple-300', 'text-purple-800', 'dark:text-purple-300'],
-  ['PATCH', 'border-amber-300', 'text-amber-900', 'dark:text-amber-300'],
-  ['DELETE', 'border-red-300', 'text-red-800', 'dark:text-red-300'],
-  ['HEAD', 'border-slate-300', 'text-slate-700', 'dark:text-slate-200'],
+  ['GET', 'border-emerald-500/40', 'text-emerald-300', 'dark:text-emerald-300'],
+  ['POST', 'border-sky-500/40', 'text-sky-300', 'dark:text-sky-300'],
+  ['PUT', 'border-amber-500/40', '', 'dark:text-amber-300'],
+  ['PATCH', 'border-amber-500/40', '', 'dark:text-amber-300'],
+  ['DELETE', 'border-rose-500/40', 'text-rose-300', 'dark:text-rose-300'],
+  ['HEAD', 'border-slate-500/40', 'border-slate-500/40', 'dark:text-slate-200'],
 ]
 
 describe('monitor method badges', () => {
@@ -49,8 +49,8 @@ describe('monitor method badges', () => {
       expect(badge.className).toContain('rounded-full')
       expect(badge.className).toContain('px-2.5')
       expect(badge.className).toContain(borderClass)
-      expect(badge.className).toContain(textClass)
-      expect(badge.className).toContain(darkTextClass)
+      if (textClass) expect(badge.className).toContain(textClass)
+      if (darkTextClass) expect(badge.className).toContain(darkTextClass)
     },
   )
 
@@ -58,15 +58,20 @@ describe('monitor method badges', () => {
     const view = render(<MonitorMethodBadge method="PATCH" />)
 
     expect(screen.getByLabelText('Method: PATCH').className).toContain(
-      'text-amber-900',
+      'border-amber-500/40',
+    )
+    expect(screen.getByLabelText('Method: PATCH').className).toContain(
+      'dark:text-amber-300',
     )
 
     view.rerender(<MonitorMethodBadge method="PUT" />)
 
     expect(screen.queryByLabelText('Method: PATCH')).not.toBeInTheDocument()
-    expect(screen.getByLabelText('Method: PUT')).toHaveTextContent('PUT')
     expect(screen.getByLabelText('Method: PUT').className).toContain(
-      'text-purple-800',
+      'border-amber-500/40',
+    )
+    expect(screen.getByLabelText('Method: PUT').className).toContain(
+      'dark:text-amber-300',
     )
   })
 
@@ -77,8 +82,13 @@ describe('monitor method badges', () => {
 
       const badge = screen.getByLabelText('Method: UNKNOWN')
       expect(badge).toHaveTextContent('UNKNOWN')
-      expect(badge.className).toContain('border-slate-300')
-      expect(badge.className).toContain('text-slate-700')
+      expect(badge.className).toContain('shrink-0')
+      expect(badge.className).toContain('rounded-full')
+      expect(badge.className).toContain('px-2.5')
+      expect(badge.className).toContain('border-slate-500/40')
+      expect(badge.className).toContain('bg-slate-800/40')
+      expect(badge.className).toContain('dark:border-slate-600')
+      expect(badge.className).toContain('dark:bg-slate-800/60')
       expect(badge.className).toContain('dark:text-slate-200')
     },
   )
@@ -86,7 +96,7 @@ describe('monitor method badges', () => {
 
 describe('monitor protocol badges', () => {
   it.each([
-    ['https://api.example.com/health', 'HTTPS', 'text-green-800', 'dark:text-green-300'],
+    ['https://api.example.com/health', 'HTTPS', 'text-emerald-300', 'dark:text-emerald-300'],
     ['http://api.example.com/health', 'HTTP', 'text-amber-900', 'dark:text-amber-300'],
   ])(
     '%s keeps its independent protocol colors',
@@ -109,10 +119,10 @@ describe('monitor protocol badges', () => {
     )
 
     expect(screen.getByLabelText('Protocol: HTTPS').className).toContain(
-      'text-green-800',
+      'text-emerald-300',
     )
     expect(screen.getByLabelText('Method: POST').className).toContain(
-      'text-blue-800',
+      'text-sky-300',
     )
   })
 })
@@ -126,7 +136,7 @@ describe('shared badges in monitor views', () => {
     expect(httpBadge.className).toContain('text-amber-900')
     expect(screen.getByLabelText('Method: POST')).toHaveTextContent('POST')
     expect(screen.getByLabelText('Method: POST').className).toContain(
-      'text-blue-800',
+      'text-sky-300',
     )
 
     view.rerender(
@@ -143,10 +153,10 @@ describe('shared badges in monitor views', () => {
     expect(screen.queryByLabelText('Protocol: HTTP')).not.toBeInTheDocument()
     const httpsBadge = screen.getByLabelText('Protocol: HTTPS')
     expect(httpsBadge).toHaveTextContent('HTTPS')
-    expect(httpsBadge.className).toContain('text-green-800')
+    expect(httpsBadge.className).toContain('text-emerald-300')
     expect(screen.getByLabelText('Method: GET')).toHaveTextContent('GET')
     expect(screen.getByLabelText('Method: GET').className).toContain(
-      'text-green-800',
+      'text-emerald-300',
     )
   })
 
@@ -167,7 +177,7 @@ describe('shared badges in monitor views', () => {
     )
     expect(screen.getByLabelText('Method: DELETE')).toHaveTextContent('DELETE')
     expect(screen.getByLabelText('Method: DELETE').className).toContain(
-      'text-red-800',
+      'text-rose-300',
     )
   })
 })

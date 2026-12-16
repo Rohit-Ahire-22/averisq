@@ -175,7 +175,7 @@ export default function LiveRecentChecksChart({ checks = [], isLoading = false }
           const y = yFor(Number(check.response_time_ms) || 0)
           const isLatest = index === checks.length - 1
           const isHovered = hovered?.check.check_id === check.check_id
-          const color = check.is_success ? CHART_COLORS.emerald : CHART_COLORS.coral
+          const color = check.is_success ? CHART_COLORS.emerald : CHART_COLORS.rose
 
           return (
             <g
@@ -294,7 +294,7 @@ export default function LiveRecentChecksChart({ checks = [], isLoading = false }
             y={tooltipY}
             width={tooltipWidth}
             height={tooltipHeight}
-            accent={hovered.check.is_success ? CHART_COLORS.emerald : CHART_COLORS.coral}
+            accent={hovered.check.is_success ? CHART_COLORS.emerald : CHART_COLORS.rose}
           >
             <text x="14" y="20" fill={CHART_COLORS.axisStrong} fontSize="11">
               {formatTimestamp(hovered.check.checked_at)}
@@ -305,7 +305,7 @@ export default function LiveRecentChecksChart({ checks = [], isLoading = false }
             <text
               x="14"
               y="58"
-              fill={hovered.check.is_success ? CHART_COLORS.emerald : CHART_COLORS.coral}
+              fill={hovered.check.is_success ? CHART_COLORS.emerald : CHART_COLORS.rose}
               fontSize="12"
               fontWeight="600"
             >

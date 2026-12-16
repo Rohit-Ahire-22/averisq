@@ -25,13 +25,13 @@ import { CHART_COLORS, uptimeTone } from './chartVisuals'
 
 const STATUS_SERIES = [
   { key: 'successful_checks', label: 'Successful', color: CHART_COLORS.emerald, shape: 'bar' },
-  { key: 'failed_checks', label: 'Failed', color: CHART_COLORS.coral, shape: 'bar' },
+  { key: 'failed_checks', label: 'Failed', color: CHART_COLORS.rose, shape: 'bar' },
 ]
 
 const UPTIME_SERIES = [
   { label: 'Healthy bucket', color: CHART_COLORS.emerald },
   { label: 'Degraded bucket', color: CHART_COLORS.amber },
-  { label: 'Failed bucket', color: CHART_COLORS.coral },
+  { label: 'Failed bucket', color: CHART_COLORS.rose },
 ]
 
 const ACTIVITY_SERIES = [
@@ -40,7 +40,7 @@ const ACTIVITY_SERIES = [
 
 const LIVE_STATUS_SERIES = [
   { label: 'Successful', color: CHART_COLORS.emerald },
-  { label: 'Failed', color: CHART_COLORS.coral },
+  { label: 'Failed', color: CHART_COLORS.rose },
 ]
 
 const CONNECTION_LABELS = {

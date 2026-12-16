@@ -1,6 +1,12 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 
-import { exchangeOAuthCode, getOAuthAuthorizationUrl, loginUser, registerUser } from '../api/auth'
+import {
+  exchangeOAuthCode,
+  getOAuthAuthorizationUrl,
+  getOAuthStartUrl,
+  loginUser,
+  registerUser,
+} from '../api/auth'
 import { AUTH_UNAUTHORIZED_EVENT } from '../api/axios'
 import {
   clearStoredToken,
@@ -70,8 +76,8 @@ export function AuthProvider({ children }) {
 
   async function startOAuth(provider, redirectTo) {
     setError(null)
-    const response = await getOAuthAuthorizationUrl(provider, redirectTo)
-    window.location.assign(response.data.authorization_url)
+    const url = getOAuthStartUrl(provider, redirectTo)
+    window.location.assign(url)
   }
 
   async function completeOAuth(code) {

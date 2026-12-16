@@ -87,3 +87,22 @@ def test_readiness_does_not_use_request_database_dependency(client):
     response = client.get("/health/ready")
 
     assert response.status_code == 200
+
+def test_api_documentation_endpoints_are_disabled(client):
+    for path in ("/docs", "/redoc", "/openapi.json"):
+        response = client.get(path)
+        assert response.status_code == 404, path
+
+
+def test_root_and_existing_health_routes_remain_available(client):
+    root = client.get("/")
+    assert root.status_code == 200
+    assert root.json() == {"message": "Welcome to Averisq"}
+
+    live = client.get("/health/live")
+    assert live.status_code == 200
+    assert live.json() == {"status": "ok"}
+
+    ready = client.get("/health/ready")
+    assert ready.status_code == 200
+    assert ready.json() == {"status": "ready"}

@@ -695,7 +695,7 @@ export default function MonitorDetail() {
           </p>
           <Link
             to="/dashboard"
-            className="mt-6 inline-block rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
+            className="mt-6 inline-block rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
           >
             Back to dashboard
           </Link>
@@ -709,7 +709,7 @@ export default function MonitorDetail() {
       <section>
         <Link
           to="/dashboard"
-          className="inline-flex items-center gap-2 text-sm font-medium text-sky-400 hover:text-sky-300 focus:outline-none focus:underline"
+          className="inline-flex items-center gap-2 text-sm font-medium text-sky-400 hover:text-sky-300 focus-visible:outline-none focus-visible:underline"
         >
           <span aria-hidden="true">←</span>
           Back to dashboard
@@ -740,7 +740,7 @@ export default function MonitorDetail() {
                 type="button"
                 onClick={handleStatusToggle}
                 disabled={statusUpdating}
-                className="rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {statusUpdating
                   ? 'Updating...'
@@ -787,7 +787,7 @@ export default function MonitorDetail() {
             </div>
             <Link
               to="/incidents"
-              className="text-sm font-medium text-sky-400 hover:text-sky-300 focus:outline-none focus:underline"
+              className="text-sm font-medium text-sky-400 hover:text-sky-300 focus-visible:outline-none focus-visible:underline"
             >
               View all incidents
             </Link>

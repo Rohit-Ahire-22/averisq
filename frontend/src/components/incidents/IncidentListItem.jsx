@@ -3,9 +3,18 @@ import { Link } from 'react-router-dom'
 import { formatIncidentDuration, formatOptional, formatTimestamp } from '../../utils/formatters'
 import IncidentStatusBadge from './IncidentStatusBadge'
 
+const statusTones = {
+  open: { bg: 'rose-500/10', text: 'rose-300', border: 'rose-500/40' },
+  resolved: { bg: 'emerald-500/10', text: 'emerald-300', border: 'emerald-500/40' },
+}
+
 export default function IncidentListItem({ incident, monitorName }) {
+  const tone = statusTones[incident.status.toLowerCase()] || statusTones.resolved
+
   return (
-    <li className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 sm:p-5">
+    <li
+      className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 sm:p-5"
+    >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-3">
           <div className="flex flex-wrap items-center gap-3">
@@ -46,7 +55,7 @@ export default function IncidentListItem({ incident, monitorName }) {
 
         <Link
           to={`/incidents/${incident.id}`}
-          className="shrink-0 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
+          className={`shrink-0 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 ${tone.border}`}
           aria-label={`View incident ${incident.id}`}
         >
           View details

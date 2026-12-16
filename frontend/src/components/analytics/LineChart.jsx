@@ -87,7 +87,9 @@ export default function LineChart({
       value: raw === null || raw === undefined || !finiteValue(value) ? null : value,
     }
   })
-  const points = prepared.filter((point) => point.value !== null)
+  // Keep all points including those with null values (empty buckets).
+  // Empty buckets are displayed at the baseline with appropriate styling.
+  const points = prepared
 
   if (points.length === 0) {
     return (
@@ -97,9 +99,13 @@ export default function LineChart({
     )
   }
 
-  const values = points.map((point) => point.value)
-  let domainMin = Math.min(...values)
-  let domainMax = Math.max(...values)
+  // Compute domain from numeric (non-null) values only; keep points inclusive
+  // so empty buckets are represented in the chart.
+  const numericValues = points
+    .map((point) => point.value)
+    .filter((v) => typeof v === 'number' && Number.isFinite(v))
+  let domainMin = numericValues.length > 0 ? Math.min(...numericValues) : 0
+  let domainMax = numericValues.length > 0 ? Math.max(...numericValues) : 0
 
   if (domainMin === domainMax) {
     domainMin = Math.max(0, domainMin - 1)
@@ -118,12 +124,22 @@ export default function LineChart({
     data.length === 1
       ? LEFT + plotWidth / 2
       : LEFT + (index / (data.length - 1)) * plotWidth
-  const yFor = (value) =>
-    TOP + ((domainMax - value) / (domainMax - domainMin)) * plotHeight
+  const yFor = (value) => {
+    if (value === null || value === undefined || !Number.isFinite(value)) return TOP
+    return TOP + ((domainMax - value) / (domainMax - domainMin)) * plotHeight
+  }
 
   const segments = []
   let active = []
   points.forEach((point) => {
+    if (point.value === null || point.value === undefined || !finiteValue(point.value)) {
+      // Null value breaks the segment chain
+      if (active.length > 0) {
+        segments.push(active)
+        active = []
+      }
+      return
+    }
     if (active.length > 0 && point.index !== active[active.length - 1].index + 1) {
       segments.push(active)
       active = []
@@ -135,8 +151,11 @@ export default function LineChart({
   const lastPoint = points[points.length - 1]
   const markerStep = Math.max(1, Math.ceil(points.length / 64))
   const barWidth = clamp(slot * 0.6, 4, 26)
-  const pointColor = (point) =>
-    colorForPoint ? colorForPoint(point.value, point.item) : color
+  const pointColor = (point) => {
+    if (point.value === null || point.value === undefined || !finiteValue(point.value))
+      return color
+    return colorForPoint ? colorForPoint(point.value, point.item) : color
+  }
   const tooltipRows = hovered ? details(hovered.item).filter(Boolean) : []
   const tooltipStatus =
     hovered && variant === 'step' && colorForPoint

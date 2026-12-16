@@ -65,6 +65,37 @@ def oauth_authorize(
     return response
 
 
+def _set_oauth_state_cookie(response: RedirectResponse, state: str) -> RedirectResponse:
+    response.set_cookie(
+        OAUTH_STATE_COOKIE,
+        state,
+        max_age=settings.oauth_state_ttl_seconds,
+        httponly=True,
+        secure=settings.oauth_cookie_secure,
+        samesite=settings.oauth_cookie_samesite,
+        path="/api/v1/auth/oauth",
+    )
+    return response
+
+
+@router.get("/{provider}/start")
+def oauth_start(
+    provider: str,
+    redirect_to: str | None = None,
+    db: Session = Depends(get_db),
+    _rate_limit: None = Depends(enforce_ip_rate_limit(OAUTH_POLICY)),
+):
+    try:
+        url, state = create_authorization_url(db, provider=provider, redirect_to=redirect_to)
+    except OAuthError as exc:
+        response = _error_redirect(provider, exc, redirect_to=redirect_to)
+        return response
+
+    response = RedirectResponse(url=url, status_code=302)
+    response = _set_oauth_state_cookie(response, state)
+    return response
+
+
 @router.get("/{provider}/callback")
 async def oauth_callback(
     provider: str,

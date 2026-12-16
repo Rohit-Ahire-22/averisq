@@ -42,7 +42,6 @@ export default function StackedBarChart({
         total: segments.reduce((sum, segment) => sum + segment.value, 0),
       }
     })
-    .filter((point) => point.total > 0)
 
   if (points.length === 0) {
     return (
