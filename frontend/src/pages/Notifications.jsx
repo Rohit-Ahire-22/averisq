@@ -283,7 +283,7 @@ export default function Notifications() {
                 type="button"
                 onClick={handleMarkAll}
                 disabled={isMarkingAll || isLoading || !hasUnread}
-                className="rounded-lg border border-slate-700 px-3 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn-secondary px-3 py-2 disabled:opacity-40"
               >
                 {isMarkingAll ? 'Marking...' : 'Mark all as read'}
               </button>
@@ -296,7 +296,7 @@ export default function Notifications() {
                     setOffset(0)
                     offsetRef.current = 0
                   }}
-                  className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-slate-200 focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/30"
+                  className="input py-2"
                 >
                   <option value="">All event types</option>
                   <option value="INCIDENT_OPENED">Incident opened</option>

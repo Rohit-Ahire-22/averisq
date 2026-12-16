@@ -16,10 +16,12 @@
 @layer base {
   html {
     color-scheme: dark;
+    scroll-behavior: smooth;
   }
 
   body {
-    @apply min-h-screen bg-slate-950 text-slate-100 antialiased;
+    @apply min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-100;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   * {
@@ -37,11 +39,15 @@
 
 @layer components {
   .ui-card {
-    @apply rounded-xl border border-slate-800 bg-slate-900/60;
+    @apply rounded-xl border border-slate-800/90 bg-slate-900/65 shadow-[inset_0_1px_0_rgba(148,163,184,0.04)];
+  }
+
+  .ui-card-elevated {
+    @apply rounded-2xl border border-slate-800 bg-slate-900/85 shadow-xl shadow-black/25;
   }
 
   .ui-eyebrow {
-    @apply text-xs font-semibold uppercase tracking-[0.2em] text-sky-400;
+    @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-sky-400;
   }
 
   .ui-muted {
@@ -53,15 +59,19 @@
   }
 
   .input {
-    @apply block w-full rounded-lg border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-slate-100 shadow-sm transition placeholder:text-slate-500 hover:border-slate-600 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 disabled:cursor-not-allowed disabled:bg-slate-900/60 disabled:text-slate-500;
+    @apply block w-full rounded-lg border border-slate-700/90 bg-slate-950/80 px-3.5 py-2.5 text-sm text-slate-100 shadow-sm transition placeholder:text-slate-500 hover:border-slate-600 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 disabled:cursor-not-allowed disabled:bg-slate-900/60 disabled:text-slate-500;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-lg bg-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-sm transition hover:bg-sky-400 focus-visible:ring-sky-500 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-sm transition hover:bg-sky-400 focus-visible:ring-sky-500 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-lg border border-slate-700 bg-slate-900/60 px-4 py-2.5 text-sm font-semibold text-slate-200 shadow-sm transition hover:border-slate-600 hover:bg-slate-800 hover:text-slate-50 focus-visible:ring-sky-500 disabled:cursor-not-allowed disabled:border-slate-800 disabled:bg-slate-900 disabled:text-slate-500;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-900/75 px-4 py-2.5 text-sm font-medium text-slate-200 shadow-sm transition hover:border-slate-600 hover:bg-slate-800 hover:text-slate-50 focus-visible:ring-sky-500 disabled:cursor-not-allowed disabled:border-slate-800 disabled:bg-slate-900 disabled:text-slate-500;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-sm font-medium text-rose-300 transition hover:border-rose-500/60 hover:bg-rose-500/20 focus-visible:ring-rose-500 disabled:cursor-not-allowed disabled:opacity-50;
   }
 }
 
@@ -77,23 +87,21 @@
 }
 
 .chart-frame {
-  background: linear-gradient(180deg, rgba(10, 18, 32, 0.96) 0%, rgba(6, 11, 20, 0.98) 100%);
+  background: linear-gradient(180deg, rgba(13, 21, 37, 0.94) 0%, rgba(8, 13, 24, 0.98) 100%);
   box-shadow:
     inset 0 1px 0 rgba(148, 163, 184, 0.06),
-    0 22px 55px -42px rgba(34, 211, 238, 0.75);
+    0 16px 40px -32px rgba(14, 165, 233, 0.35);
 }
 
 .chart-surface {
   overflow: hidden;
-  border-radius: 14px;
-  border: 1px solid rgba(51, 65, 85, 0.6);
+  border-radius: 12px;
+  border: 1px solid rgba(51, 65, 85, 0.55);
   background:
-    radial-gradient(circle at 50% -20%, rgba(34, 211, 238, 0.07), transparent 58%),
-    linear-gradient(180deg, #08111f 0%, #060b14 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(148, 163, 184, 0.05),
-    0 18px 40px -34px rgba(34, 211, 238, 0.5);
-  transition: border-color 180ms ease, box-shadow 180ms ease;
+    radial-gradient(circle at 50% -15%, rgba(56, 189, 248, 0.06), transparent 58%),
+    linear-gradient(180deg, #070e1b 0%, #050a14 100%);
+  box-shadow: inset 0 1px 0 rgba(148, 163, 184, 0.04);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .chart-surface:hover {
@@ -101,10 +109,7 @@
 }
 
 .chart-surface:focus-within {
-  border-color: rgba(34, 211, 238, 0.42);
-  box-shadow:
-    inset 0 1px 0 rgba(148, 163, 184, 0.07),
-    0 20px 46px -34px rgba(34, 211, 238, 0.7);
+  border-color: rgba(56, 189, 248, 0.45);
 }
 
 .chart-scroll {
@@ -114,7 +119,7 @@
 }
 
 .chart-scroll:focus-visible {
-  outline: 2px solid rgba(34, 211, 238, 0.65);
+  outline: 2px solid rgba(56, 189, 248, 0.65);
   outline-offset: 2px;
 }
 
@@ -124,7 +129,7 @@
 }
 
 .chart-svg:focus-visible {
-  outline: 2px solid rgba(34, 211, 238, 0.65);
+  outline: 2px solid rgba(56, 189, 248, 0.65);
   outline-offset: 2px;
 }
 
@@ -144,15 +149,15 @@
 
 .chart-empty {
   display: flex;
-  min-height: 220px;
+  min-height: 240px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border-radius: 14px;
-  border: 1px dashed rgba(71, 85, 105, 0.75);
+  border-radius: 12px;
+  border: 1px dashed rgba(71, 85, 105, 0.65);
   background:
-    radial-gradient(circle at 50% 0%, rgba(34, 211, 238, 0.06), transparent 62%),
-    linear-gradient(180deg, rgba(8, 17, 31, 0.9) 0%, rgba(6, 11, 20, 0.9) 100%);
+    radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.05), transparent 62%),
+    linear-gradient(180deg, rgba(8, 17, 31, 0.85) 0%, rgba(6, 11, 20, 0.9) 100%);
   padding: 2rem;
   text-align: center;
 }
@@ -164,98 +169,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .live-check-point,
   .chart-surface,
   .chart-marker,
   .chart-tooltip text {
     animation: none !important;
     transition: none !important;
-  }
-}
-
-/* ============ DESIGN TOKENS ============ */
-/* Color palette - extended from Tailwind's brand-500 */
-:root {
-  --color-brand-50: #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-200: #bfdbfe;
-  --color-brand-300: #93c5fd;
-  --color-brand-400: #60a5fa;
-  --color-brand-500: #3b82f6;
-  --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
-  --color-brand-800: #1e40af;
-  --color-brand-900: #1e3a8a;
-
-  /* Depth layers - premium dark foundation */
-  --color-depth-950: #020617;
-  --color-depth-900: #0b1120;
-  --color-depth-800: #1e293b;
-  --color-depth-700: #3b4252;
-
-  /* Ink - text on dark backgrounds */
-  --color-ink-200: #e2e8f0;
-  --color-ink-400: #94a3b8;
-  --color-ink-600: #475569;
-  --color-ink-800: #2d3748;
-
-  /* Line/rule color */
-  --color-line: #1e293b;
-
-  /* Semantic status colors - strictly for status indicators */
-  --color-emerald: #10b981;
-  --color-amber: #f59e0b;
-  --color-rose: #ef4444;
-}
-
-/* ============ ANIMATION KEYFRAMES ============ */
-
-@keyframes hero-dashboard-enter {
-  from { opacity: 0; transform: scale(0.95) translateY(12px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-@keyframes hero-headline-enter {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes status-pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.05); }
-}
-
-@keyframes bar-rise {
-  from { opacity: 0; transform: translateY(8px) scaleY(0.5); }
-  to { opacity: 1; transform: translateY(0) scaleY(1); }
-}
-
-@keyframes check-point-enter {
-  from { opacity: 0; transform: scale(0.5); }
-  to { opacity: 1; transform: scale(1); }
-}
-
-@keyframes incident-slide-in {
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes incident-slide-out {
-  from { opacity: 1; transform: translateY(0); }
-  to { opacity: 0; transform: translateY(-8px); }
-}
-
-@keyframes graph-draw {
-  from { stroke-dashoffset: 1000; }
-  to { stroke-dashoffset: 0; }
-}
-
-/* Reduced-motion friendly versions */
-@media (prefers-reduced-motion: reduce) {
-  .no-animation,
-  .no-animation * {
-    animation: none !important;
-    transition: none !important;
-    transition-delay: 0 !important;
   }
 }

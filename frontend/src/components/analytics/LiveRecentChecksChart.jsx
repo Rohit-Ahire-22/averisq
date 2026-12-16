@@ -8,6 +8,7 @@ import {
   ChartSurface,
   ChartTooltip,
   clamp,
+  computeXTickIndices,
 } from './chartVisuals'
 import { LoadingPanel } from '../common/PanelState'
 import { formatLatency, formatTimestamp } from '../../utils/formatters'
@@ -60,7 +61,7 @@ export default function LiveRecentChecksChart({ checks = [], isLoading = false }
     domainMin = Math.max(0, domainMin - 10)
     domainMax += 10
   } else {
-    const padding = (domainMax - domainMin) * 0.12
+    const padding = (domainMax - domainMin) * 0.14
     domainMin = Math.max(0, domainMin - padding)
     domainMax += padding
   }
@@ -73,13 +74,22 @@ export default function LiveRecentChecksChart({ checks = [], isLoading = false }
       ? LEFT + plotWidth / 2
       : LEFT + (index / (checks.length - 1)) * plotWidth
   const yFor = (value) =>
-    TOP + ((domainMax - value) / (domainMax - domainMin)) * plotHeight
+    TOP + ((domainMax - value) / Math.max(domainMax - domainMin, 1)) * plotHeight
   const slot = plotWidth / Math.max(checks.length, 1)
-  const tooltipWidth = 236
+  const xTickIndices = computeXTickIndices(checks.length, 4)
+
+  const tooltipWidth = 244
   const tooltipRows = hovered ? checkDetails(hovered.check) : []
   const tooltipHeight = 86 + Math.max(tooltipRows.length - 1, 0) * 15 + 14
+  const hoveredX = hovered ? xFor(hovered.index) : 0
   const tooltipX = hovered
-    ? clamp(xFor(hovered.index) - tooltipWidth / 2, LEFT, WIDTH - RIGHT - tooltipWidth)
+    ? clamp(
+        hoveredX + 14 + tooltipWidth <= WIDTH - RIGHT
+          ? hoveredX + 14
+          : hoveredX - tooltipWidth - 14,
+        LEFT,
+        WIDTH - RIGHT - tooltipWidth,
+      )
     : 0
   const tooltipY = hovered
     ? clamp(yFor(hovered.value) - tooltipHeight / 2, TOP, baseline - tooltipHeight - 4)
@@ -105,7 +115,7 @@ export default function LiveRecentChecksChart({ checks = [], isLoading = false }
     <ChartSurface>
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="chart-svg h-56 w-full min-w-[560px] sm:h-64 sm:min-w-0"
+        className="chart-svg h-64 w-full min-w-[540px] sm:h-72 sm:min-w-0"
         role="img"
         aria-label={`Recent check activity with ${checks.length} checks`}
         tabIndex={0}
@@ -124,10 +134,10 @@ export default function LiveRecentChecksChart({ checks = [], isLoading = false }
           {`${checks.length} persisted check results. Use the left and right arrow keys to inspect checks.`}
         </desc>
         <defs>
-          <ChartGlowFilter id={glowId} stdDeviation="3.2" opacity="0.28" />
+          <ChartGlowFilter id={glowId} stdDeviation="3" opacity="0.28" />
         </defs>
 
-        {[0, 0.5, 1].map((fraction) => {
+        {[0, 0.25, 0.5, 0.75, 1].map((fraction) => {
           const y = TOP + plotHeight * fraction
           const value = domainMax - (domainMax - domainMin) * fraction
           return (
@@ -138,19 +148,62 @@ export default function LiveRecentChecksChart({ checks = [], isLoading = false }
                 y1={y}
                 y2={y}
                 stroke={fraction === 1 ? CHART_COLORS.gridStrong : CHART_COLORS.grid}
-                strokeOpacity={fraction === 1 ? 0.9 : 0.62}
+                strokeOpacity={fraction === 1 ? 0.95 : 0.6}
                 strokeWidth="1"
-                strokeDasharray={fraction === 1 ? undefined : '3 6'}
+                strokeDasharray={fraction === 1 ? undefined : '3 5'}
                 vectorEffect="non-scaling-stroke"
               />
               <text
                 x={LEFT - 10}
                 y={y + 4}
-                fill={CHART_COLORS.axis}
+                fill={CHART_COLORS.axisStrong}
                 fontSize="11"
+                fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
                 textAnchor="end"
               >
                 {formatLatency(value)}
+              </text>
+            </g>
+          )
+        })}
+
+        {xTickIndices.map((tickIndex) => {
+          const check = checks[tickIndex]
+          if (!check) return null
+          const x = xFor(tickIndex)
+          const isFirst = tickIndex === 0
+          const isLast = tickIndex === checks.length - 1
+          const anchor =
+            checks.length === 1
+              ? 'middle'
+              : isFirst
+                ? 'start'
+                : isLast
+                  ? 'end'
+                  : 'middle'
+          return (
+            <g key={`xtick-${check.check_id || tickIndex}`}>
+              {!isFirst && !isLast ? (
+                <line
+                  x1={x}
+                  x2={x}
+                  y1={TOP}
+                  y2={baseline}
+                  stroke={CHART_COLORS.grid}
+                  strokeOpacity="0.4"
+                  strokeWidth="1"
+                  strokeDasharray="2 6"
+                  vectorEffect="non-scaling-stroke"
+                />
+              ) : null}
+              <text
+                x={x}
+                y={HEIGHT - 12}
+                fill={isLast ? CHART_COLORS.axisStrong : CHART_COLORS.axis}
+                fontSize="11"
+                textAnchor={anchor}
+              >
+                {formatTimestamp(check.checked_at)}
               </text>
             </g>
           )
@@ -163,9 +216,9 @@ export default function LiveRecentChecksChart({ checks = [], isLoading = false }
             y1={TOP}
             y2={baseline}
             stroke={CHART_COLORS.axisStrong}
-            strokeOpacity="0.38"
+            strokeOpacity="0.4"
             strokeWidth="1"
-            strokeDasharray="3 5"
+            strokeDasharray="3 4"
             vectorEffect="non-scaling-stroke"
           />
         ) : null}
@@ -190,17 +243,17 @@ export default function LiveRecentChecksChart({ checks = [], isLoading = false }
                 y1={baseline}
                 y2={y}
                 stroke={color}
-                strokeOpacity={isHovered || isLatest ? 0.42 : 0.24}
-                strokeWidth="1.4"
+                strokeOpacity={isHovered || isLatest || !check.is_success ? 0.48 : 0.24}
+                strokeWidth={isHovered || !check.is_success ? '1.8' : '1.4'}
                 vectorEffect="non-scaling-stroke"
               />
-              {isHovered || isLatest ? (
+              {isHovered || isLatest || !check.is_success ? (
                 <circle
                   cx={x}
                   cy={y}
-                  r={isHovered ? 11 : 9}
+                  r={isHovered ? 11 : 8.5}
                   fill={color}
-                  fillOpacity={isHovered ? 0.16 : 0.1}
+                  fillOpacity={isHovered ? 0.18 : 0.1}
                 />
               ) : null}
               {check.is_success ? (
@@ -208,7 +261,7 @@ export default function LiveRecentChecksChart({ checks = [], isLoading = false }
                   <circle
                     cx={x}
                     cy={y}
-                    r={isLatest ? 6 : isHovered ? 5.5 : 4.5}
+                    r={isLatest ? 5.8 : isHovered ? 5.5 : 4.2}
                     fill={CHART_COLORS.surface}
                     stroke={color}
                     strokeWidth={isLatest || isHovered ? 2.2 : 1.8}
@@ -219,14 +272,14 @@ export default function LiveRecentChecksChart({ checks = [], isLoading = false }
               ) : (
                 <g filter={isLatest ? `url(#${glowId})` : undefined}>
                   <path
-                    d={`M ${x} ${y - (isLatest ? 7 : 5.5)} L ${x + (isLatest ? 7 : 5.5)} ${y} L ${x} ${y + (isLatest ? 7 : 5.5)} L ${x - (isLatest ? 7 : 5.5)} ${y} Z`}
+                    d={`M ${x} ${y - (isLatest ? 7 : 5.8)} L ${x + (isLatest ? 7 : 5.8)} ${y} L ${x} ${y + (isLatest ? 7 : 5.8)} L ${x - (isLatest ? 7 : 5.8)} ${y} Z`}
                     fill={CHART_COLORS.surface}
                     stroke={color}
-                    strokeWidth={isLatest || isHovered ? 2.2 : 1.8}
+                    strokeWidth={isLatest || isHovered ? 2.2 : 1.9}
                     strokeLinejoin="round"
                     vectorEffect="non-scaling-stroke"
                   />
-                  <circle cx={x} cy={y} r="1.6" fill={color} />
+                  <circle cx={x} cy={y} r="1.7" fill={color} />
                 </g>
               )}
               <title>
@@ -237,9 +290,9 @@ export default function LiveRecentChecksChart({ checks = [], isLoading = false }
               </title>
               <rect
                 className="chart-hit-area"
-                x={clamp(x - slot / 2, LEFT, WIDTH - RIGHT - Math.max(slot, 6))}
+                x={clamp(x - Math.max(slot / 2, 9), LEFT, WIDTH - RIGHT - Math.max(slot, 18))}
                 y={TOP}
-                width={Math.max(slot, 6)}
+                width={Math.max(slot, 18)}
                 height={plotHeight}
                 fill="transparent"
                 onPointerEnter={() =>
@@ -260,33 +313,6 @@ export default function LiveRecentChecksChart({ checks = [], isLoading = false }
             </g>
           )
         })}
-
-        {checks.length === 1 ? (
-          <text
-            x={LEFT + plotWidth / 2}
-            y={HEIGHT - 10}
-            fill={CHART_COLORS.axisStrong}
-            fontSize="11"
-            textAnchor="middle"
-          >
-            {formatTimestamp(checks[0].checked_at)}
-          </text>
-        ) : (
-          <>
-            <text x={LEFT} y={HEIGHT - 10} fill={CHART_COLORS.axis} fontSize="11">
-              {formatTimestamp(checks[0].checked_at)}
-            </text>
-            <text
-              x={xFor(checks.length - 1)}
-              y={HEIGHT - 10}
-              fill={CHART_COLORS.axisStrong}
-              fontSize="11"
-              textAnchor="middle"
-            >
-              {formatTimestamp(checks[checks.length - 1].checked_at)}
-            </text>
-          </>
-        )}
 
         {hovered ? (
           <ChartTooltip

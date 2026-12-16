@@ -163,25 +163,43 @@ export default function IncidentDetail() {
         {isLoading ? <LoadingPanel>Loading incident...</LoadingPanel> : null}
         {!isLoading && error ? <ErrorPanel onRetry={loadIncident}>{error}</ErrorPanel> : null}
         {!isLoading && !error && incident ? (
-          <div className="grid gap-6 lg:grid-cols-3">
-            <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6 lg:col-span-2">
-              <dl className="grid gap-4 sm:grid-cols-2">
-                <div><dt className="text-xs uppercase tracking-wide text-slate-500">Incident ID</dt><dd className="mt-1 break-all text-sm text-slate-200">{incident.id}</dd></div>
-                <div><dt className="text-xs uppercase tracking-wide text-slate-500">Status</dt><dd className="mt-1 text-sm text-slate-200">{incident.status === 'OPEN' ? 'Open' : 'Resolved'}</dd></div>
-                <div><dt className="text-xs uppercase tracking-wide text-slate-500">Monitor</dt><dd className="mt-1 text-sm text-slate-200"><Link to={`/monitors/${incident.monitor_id}`} className="text-sky-400 hover:text-sky-300">{monitorName || incident.monitor_id}</Link></dd></div>
-                <div><dt className="text-xs uppercase tracking-wide text-slate-500">Duration</dt><dd className="mt-1 text-sm text-slate-200">{formatIncidentDuration(incident.opened_at, incident.resolved_at)}</dd></div>
-                <div><dt className="text-xs uppercase tracking-wide text-slate-500">Opened at</dt><dd className="mt-1 text-sm text-slate-200">{formatTimestamp(incident.opened_at)}</dd></div>
-                <div><dt className="text-xs uppercase tracking-wide text-slate-500">Resolved at</dt><dd className="mt-1 text-sm text-slate-200">{formatTimestamp(incident.resolved_at)}</dd></div>
-                <div className="sm:col-span-2"><dt className="text-xs uppercase tracking-wide text-slate-500">Failure reason</dt><dd className="mt-1 break-words text-sm text-slate-200">{formatOptional(incident.failure_reason)}</dd></div>
-              </dl>
-            </div>
-
+          <div className="ui-card p-5 sm:p-6">
+            <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="rounded-lg border border-slate-800/80 bg-slate-950/45 p-3.5">
+                <dt className="text-[11px] font-medium uppercase tracking-wider text-slate-500">Incident ID</dt>
+                <dd className="mt-1 break-all font-mono text-xs text-slate-300">{incident.id}</dd>
+              </div>
+              <div className="rounded-lg border border-slate-800/80 bg-slate-950/45 p-3.5">
+                <dt className="text-[11px] font-medium uppercase tracking-wider text-slate-500">Status</dt>
+                <dd className="mt-1 text-sm font-medium text-slate-100">{incident.status === 'OPEN' ? 'Open' : 'Resolved'}</dd>
+              </div>
+              <div className="rounded-lg border border-slate-800/80 bg-slate-950/45 p-3.5">
+                <dt className="text-[11px] font-medium uppercase tracking-wider text-slate-500">Monitor</dt>
+                <dd className="mt-1 text-sm text-slate-200"><Link to={`/monitors/${incident.monitor_id}`} className="font-medium text-sky-400 hover:text-sky-300">{monitorName || incident.monitor_id}</Link></dd>
+              </div>
+              <div className="rounded-lg border border-slate-800/80 bg-slate-950/45 p-3.5">
+                <dt className="text-[11px] font-medium uppercase tracking-wider text-slate-500">Duration</dt>
+                <dd className="mt-1 text-sm font-medium tabular-nums text-slate-100">{formatIncidentDuration(incident.opened_at, incident.resolved_at)}</dd>
+              </div>
+              <div className="rounded-lg border border-slate-800/80 bg-slate-950/45 p-3.5">
+                <dt className="text-[11px] font-medium uppercase tracking-wider text-slate-500">Opened at</dt>
+                <dd className="mt-1 text-sm tabular-nums text-slate-200">{formatTimestamp(incident.opened_at)}</dd>
+              </div>
+              <div className="rounded-lg border border-slate-800/80 bg-slate-950/45 p-3.5">
+                <dt className="text-[11px] font-medium uppercase tracking-wider text-slate-500">Resolved at</dt>
+                <dd className="mt-1 text-sm tabular-nums text-slate-200">{formatTimestamp(incident.resolved_at)}</dd>
+              </div>
+              <div className="rounded-lg border border-slate-800/80 bg-slate-950/45 p-3.5 sm:col-span-2 lg:col-span-3">
+                <dt className="text-[11px] font-medium uppercase tracking-wider text-slate-500">Failure reason</dt>
+                <dd className="mt-1 break-words text-sm text-slate-200">{formatOptional(incident.failure_reason)}</dd>
+              </div>
+            </dl>
           </div>
         ) : null}
       </section>
 
       {!isLoading && !error && incident ? (
-        <section className="mt-8 rounded-xl border border-slate-800 bg-slate-900/60 p-5 sm:p-6">
+        <section className="ui-card mt-6 p-5 sm:p-6">
           <IncidentTimelinePanel
             incidentId={incidentId}
             refreshKey={timelineRefreshKey}

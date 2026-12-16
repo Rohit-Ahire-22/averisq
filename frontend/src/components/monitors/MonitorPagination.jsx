@@ -12,8 +12,8 @@ export default function MonitorPagination({
   const hasNext = offset + limit < total
 
   return (
-    <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-slate-800 pt-5 sm:flex-row">
-      <p className="text-sm text-slate-400">
+    <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-slate-800/80 pt-5 sm:flex-row">
+      <p className="text-sm tabular-nums text-slate-400">
         {total === 0 ? 'No monitors' : `Showing ${start}-${end} of ${total}`}
       </p>
 
@@ -22,7 +22,7 @@ export default function MonitorPagination({
           type="button"
           onClick={onPrevious}
           disabled={isLoading || !hasPrevious}
-          className="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 disabled:cursor-not-allowed disabled:opacity-40"
+          className="btn-secondary px-3 py-2 disabled:opacity-40"
         >
           Previous
         </button>
@@ -30,7 +30,7 @@ export default function MonitorPagination({
           type="button"
           onClick={onNext}
           disabled={isLoading || !hasNext}
-          className="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 disabled:cursor-not-allowed disabled:opacity-40"
+          className="btn-secondary px-3 py-2 disabled:opacity-40"
         >
           Next
         </button>

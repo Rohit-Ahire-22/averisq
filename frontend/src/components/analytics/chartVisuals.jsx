@@ -1,15 +1,15 @@
 import { useId } from 'react'
 
 export const CHART_COLORS = Object.freeze({
-  background: '#060b14',
-  surface: '#08111f',
+  background: '#050a14',
+  surface: '#070e1b',
   grid: '#1e293b',
   gridStrong: '#334155',
   axis: '#64748b',
   axisStrong: '#94a3b8',
-  text: '#e2e8f0',
+  text: '#f1f5f9',
   muted: '#cbd5e1',
-  cyan: '#22d3ee',
+  cyan: '#38bdf8',
   blue: '#60a5fa',
   emerald: '#10b981',
   teal: '#2dd4bf',
@@ -18,12 +18,12 @@ export const CHART_COLORS = Object.freeze({
 })
 
 export const CHART_DIMENSIONS = Object.freeze({
-  width: 720,
-  height: 220,
-  left: 56,
-  right: 18,
-  top: 20,
-  bottom: 38,
+  width: 880,
+  height: 300,
+  left: 64,
+  right: 24,
+  top: 24,
+  bottom: 44,
 })
 
 export function clamp(value, min, max) {
@@ -45,10 +45,23 @@ export function uptimeTone(value) {
   if (value > 0) {
     return { color: CHART_COLORS.amber, label: 'Degraded bucket' }
   }
-  return { color: CHART_COLORS.coral, label: 'Failed bucket' }
+  return { color: CHART_COLORS.rose, label: 'Failed bucket' }
 }
 
-export function ChartGlowFilter({ id, stdDeviation = 3, opacity = 0.4 }) {
+export function computeXTickIndices(length, maxTicks = 6) {
+  if (length <= 0) return []
+  if (length === 1) return [0]
+  if (length <= maxTicks) return Array.from({ length }, (_, index) => index)
+
+  const indices = new Set([0, length - 1])
+  const steps = maxTicks - 1
+  for (let step = 1; step < steps; step += 1) {
+    indices.add(Math.round((step / steps) * (length - 1)))
+  }
+  return Array.from(indices).sort((a, b) => a - b)
+}
+
+export function ChartGlowFilter({ id, stdDeviation = 3, opacity = 0.35 }) {
   return (
     <filter id={id} x="-25%" y="-60%" width="150%" height="220%">
       <feGaussianBlur stdDeviation={stdDeviation} result="blur" />
@@ -94,11 +107,11 @@ export function ChartTooltip({
     <g transform={`translate(${x} ${y})`} role="tooltip" className="chart-tooltip">
       <defs>
         <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#0c1728" stopOpacity="0.98" />
-          <stop offset="100%" stopColor="#050a13" stopOpacity="0.98" />
+          <stop offset="0%" stopColor="#0f172a" stopOpacity="0.98" />
+          <stop offset="100%" stopColor="#060b14" stopOpacity="0.98" />
         </linearGradient>
         <filter id={shadowId} x="-25%" y="-25%" width="150%" height="160%">
-          <feDropShadow dx="0" dy="10" stdDeviation="12" floodColor="#020617" floodOpacity="0.75" />
+          <feDropShadow dx="0" dy="10" stdDeviation="10" floodColor="#020617" floodOpacity="0.8" />
         </filter>
       </defs>
       <rect
@@ -116,9 +129,9 @@ export function ChartTooltip({
         rx="9.5"
         fill="none"
         stroke={CHART_COLORS.gridStrong}
-        strokeOpacity="0.9"
+        strokeOpacity="0.95"
       />
-      <rect x="0" y="12" width="2" height={height - 24} rx="1" fill={accent} opacity="0.85" />
+      <rect x="0" y="10" width="3" height={height - 20} rx="1.5" fill={accent} opacity="0.9" />
       {children}
     </g>
   )

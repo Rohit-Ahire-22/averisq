@@ -394,19 +394,22 @@ export default function MonitorForm({
         role="dialog"
         aria-modal="true"
         aria-labelledby="monitor-form-title"
-        className="flex max-h-[calc(100vh-1.5rem)] w-full max-w-[calc(100vw-1.5rem)] flex-col overflow-y-auto overscroll-contain rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl supports-[height:100dvh]:max-h-[calc(100dvh-1.5rem)] sm:max-w-2xl sm:p-7"
+        className="ui-card-elevated flex max-h-[calc(100vh-1.5rem)] w-full max-w-[calc(100vw-1.5rem)] flex-col overflow-y-auto overscroll-contain p-6 supports-[height:100dvh]:max-h-[calc(100dvh-1.5rem)] sm:max-w-2xl sm:p-7"
       >
-        <h2
-          id="monitor-form-title"
-          className="text-xl font-semibold tracking-tight text-slate-50"
-        >
-          {title}
-        </h2>
-        <p className="mt-2 text-sm text-slate-400">{description}</p>
+        <div className="border-b border-slate-800 pb-4">
+          <p className="ui-eyebrow">{isEditing ? 'Configuration' : 'New monitor'}</p>
+          <h2
+            id="monitor-form-title"
+            className="mt-1 text-xl font-semibold tracking-tight text-slate-50"
+          >
+            {title}
+          </h2>
+          <p className="mt-1.5 text-sm text-slate-400">{description}</p>
+        </div>
 
         <form noValidate onSubmit={handleSubmit} className="mt-6 space-y-6">
           <fieldset disabled={isSubmitting} className="space-y-5">
-            <legend className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+            <legend className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-400">
               Basics
             </legend>
 
@@ -449,7 +452,7 @@ export default function MonitorForm({
           </fieldset>
 
           <fieldset disabled={isSubmitting} className="space-y-5 border-t border-slate-800 pt-6">
-            <legend className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+            <legend className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-400">
               Request
             </legend>
 
@@ -544,7 +547,7 @@ export default function MonitorForm({
           </fieldset>
 
           <fieldset disabled={isSubmitting} className="space-y-5 border-t border-slate-800 pt-6">
-            <legend className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+            <legend className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-400">
               Evaluation
             </legend>
 
@@ -603,14 +606,14 @@ export default function MonitorForm({
               type="button"
               onClick={onCancel}
               disabled={isSubmitting}
-              className="rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-secondary disabled:cursor-not-allowed disabled:opacity-60"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-lg bg-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400 disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-primary disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSubmitting ? 'Saving...' : submitLabel}
             </button>

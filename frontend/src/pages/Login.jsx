@@ -2,6 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { getApiErrorMessage, getApiFieldErrors } from '../api/axios'
+import Notice from '../components/common/Notice'
+import {
+  EyeIcon,
+  GitHubIcon,
+  GoogleIcon,
+  LockIcon,
+  MailIcon,
+} from '../components/common/OAuthIcons'
 import { useAuth } from '../context/AuthContext'
 import AuthLayout from '../layouts/AuthLayout'
 import { safeRedirectPath } from '../utils/redirects'
@@ -35,6 +43,7 @@ export function Login() {
   const [formError, setFormError] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [oauthProvider, setOauthProvider] = useState(null)
+  const [showPassword, setShowPassword] = useState(false)
 
   const from = location.state?.from
   const stateRedirect =
@@ -118,36 +127,38 @@ export function Login() {
       }
     >
       {visibleError ? (
-        <div
-          className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
-          role="alert"
-        >
-          {visibleError}
+        <div className="mb-5">
+          <Notice tone="error">{visibleError}</Notice>
         </div>
       ) : null}
 
-      <div className="mt-6 grid gap-3">
+      <div className="grid gap-3">
         <button
           type="button"
-          className="btn-secondary w-full"
+          className="btn-secondary h-11 w-full"
           onClick={() => handleOAuth('google')}
           disabled={isSubmitting || oauthProvider !== null}
         >
-          {oauthProvider === 'google' ? 'Redirecting...' : 'Continue with Google'}
+          <GoogleIcon className="h-[18px] w-[18px]" />
+          <span>{oauthProvider === 'google' ? 'Redirecting...' : 'Continue with Google'}</span>
         </button>
         <button
           type="button"
-          className="btn-secondary w-full"
+          className="btn-secondary h-11 w-full"
           onClick={() => handleOAuth('github')}
           disabled={isSubmitting || oauthProvider !== null}
         >
-          {oauthProvider === 'github' ? 'Redirecting...' : 'Continue with GitHub'}
+          <GitHubIcon className="h-[18px] w-[18px]" />
+          <span>{oauthProvider === 'github' ? 'Redirecting...' : 'Continue with GitHub'}</span>
         </button>
       </div>
 
-      <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-slate-500">
+      <div className="my-6 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
         <div className="h-px flex-1 bg-slate-800" />
-        <span>Or</span>
+        <span className="inline-flex items-center gap-1.5 text-slate-400">
+          <MailIcon className="h-3.5 w-3.5 text-slate-500" />
+          Or with email
+        </span>
         <div className="h-px flex-1 bg-slate-800" />
       </div>
 
@@ -156,16 +167,22 @@ export function Login() {
           <label className="label" htmlFor="email">
             Email
           </label>
-          <input
-            autoComplete="email"
-            className="input"
-            id="email"
-            name="email"
-            onChange={handleChange}
-            required
-            type="email"
-            value={values.email}
-          />
+          <div className="relative">
+            <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-500">
+              <MailIcon className="h-4 w-4" />
+            </span>
+            <input
+              autoComplete="email"
+              className="input pl-10"
+              id="email"
+              name="email"
+              onChange={handleChange}
+              placeholder="you@company.com"
+              required
+              type="email"
+              value={values.email}
+            />
+          </div>
           {fieldErrors.email ? (
             <p className="mt-2 text-sm text-rose-300">{fieldErrors.email}</p>
           ) : null}
@@ -175,16 +192,32 @@ export function Login() {
           <label className="label" htmlFor="password">
             Password
           </label>
-          <input
-            autoComplete="current-password"
-            className="input"
-            id="password"
-            name="password"
-            onChange={handleChange}
-            required
-            type="password"
-            value={values.password}
-          />
+          <div className="relative">
+            <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-500">
+              <LockIcon className="h-4 w-4" />
+            </span>
+            <input
+              autoComplete="current-password"
+              className="input pl-10 pr-10"
+              id="password"
+              name="password"
+              onChange={handleChange}
+              placeholder="Enter your password"
+              required
+              type={showPassword ? 'text' : 'password'}
+              value={values.password}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((current) => !current)}
+              aria-label={showPassword ? 'Hide input' : 'Reveal input'}
+              aria-pressed={showPassword}
+              aria-controls="password"
+              className="absolute inset-y-0 right-2 flex items-center rounded-md px-1.5 text-slate-400 transition hover:text-slate-200"
+            >
+              <EyeIcon off={showPassword} className="h-4 w-4" />
+            </button>
+          </div>
           {fieldErrors.password ? (
             <p className="mt-2 text-sm text-rose-300">
               {fieldErrors.password}
@@ -192,7 +225,7 @@ export function Login() {
           ) : null}
         </div>
 
-        <button className="btn-primary w-full" disabled={isSubmitting} type="submit">
+        <button className="btn-primary h-11 w-full" disabled={isSubmitting} type="submit">
           {isSubmitting ? 'Signing in...' : 'Sign in'}
         </button>
       </form>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import { getApiErrorMessage } from '../api/axios'
+import Notice from '../components/common/Notice'
 import { useAuth } from '../context/AuthContext'
 import AuthLayout from '../layouts/AuthLayout'
 import { safeRedirectPath } from '../utils/redirects'
@@ -57,12 +58,7 @@ export function OAuthCallback() {
     >
       {error ? (
         <>
-          <div
-            className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
-            role="alert"
-          >
-            {error}
-          </div>
+          <Notice tone="error">{error}</Notice>
           <button
             className="btn-primary mt-6 w-full"
             type="button"
@@ -71,7 +67,15 @@ export function OAuthCallback() {
             Back to sign in
           </button>
         </>
-      ) : null}
+      ) : (
+        <div role="status" className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-sm text-slate-300">
+          <span
+            aria-hidden="true"
+            className="h-4 w-4 animate-spin rounded-full border-2 border-slate-700 border-t-sky-400 motion-reduce:animate-none"
+          />
+          <span>Finalizing session...</span>
+        </div>
+      )}
     </AuthLayout>
   )
 }

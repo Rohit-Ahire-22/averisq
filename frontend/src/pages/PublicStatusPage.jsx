@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 
 import { getApiErrorMessage } from '../api/axios'
 import { getPublicStatusPage } from '../api/statusPages'
+import BrandMark from '../components/common/BrandMark'
 import { EmptyPanel, ErrorPanel, LoadingPanel } from '../components/common/PanelState'
 import {
   formatAvailability,
@@ -102,15 +103,9 @@ function PublicShell({ children }) {
         Skip to content
       </a>
 
-      <header className="border-b border-slate-800 bg-slate-950/80 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-4 sm:px-6 lg:px-8">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-500 font-bold text-slate-950">
-            A
-          </span>
-          <span>
-            <span className="block font-semibold tracking-tight text-slate-100">Averisq</span>
-            <span className="block text-xs text-slate-500">Public status</span>
-          </span>
+      <header className="border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
+          <BrandMark to="/" subtitle="Public status" />
         </div>
       </header>
 

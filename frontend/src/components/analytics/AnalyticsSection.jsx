@@ -54,15 +54,15 @@ const CONNECTION_LABELS = {
 }
 
 function connectionClass(status) {
-  if (status === 'connected') return 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+  if (status === 'connected') return 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
   if (status === 'connecting' || status === 'reconnecting') {
-    return 'border-amber-500/40 bg-amber-500/10 text-amber-300'
+    return 'border-amber-500/35 bg-amber-500/10 text-amber-300'
   }
-  return 'border-rose-500/40 bg-rose-500/10 text-rose-300'
+  return 'border-rose-500/35 bg-rose-500/10 text-rose-300'
 }
 
 function connectionDot(status) {
-  if (status === 'connected') return 'bg-emerald-400 shadow-[0_0_8px_2px_rgba(52,211,153,0.55)]'
+  if (status === 'connected') return 'bg-emerald-400 shadow-[0_0_8px_1px_rgba(52,211,153,0.6)]'
   if (status === 'connecting' || status === 'reconnecting') return 'bg-amber-400'
   return 'bg-rose-400'
 }
@@ -85,6 +85,26 @@ function latencyDetails(item) {
   ]
 }
 
+function rangeLabel(range) {
+  if (range === '7d') return '7-day'
+  if (range === '30d') return '30-day'
+  return '24-hour'
+}
+
+function formatXAxisTimestamp(value, range, showDate = false) {
+  if (typeof value !== 'string' && typeof value !== 'number') return '—'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return '—'
+
+  if (range === '24h' && !showDate) {
+    return date.toLocaleTimeString(undefined, {
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+  }
+  return formatBucketLabel(value)
+}
+
 function MonitorComparison({ monitors = [] }) {
   if (monitors.length === 0) return null
 
@@ -95,11 +115,15 @@ function MonitorComparison({ monitors = [] }) {
   })
 
   return (
-    <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 sm:p-5">
-      <h3 className="text-sm font-semibold text-slate-100">Monitor comparison</h3>
-      <p className="mt-1 text-xs text-slate-400">
-        Ranked by observed uptime in the selected range. Health reflects the latest streaks and open incidents.
-      </p>
+    <section className="ui-card p-5 sm:p-6">
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+        <div>
+          <h3 className="text-base font-semibold text-slate-100">Monitor comparison</h3>
+          <p className="mt-1 text-xs text-slate-400">
+            Ranked by observed uptime in the selected range. Health reflects the latest streaks and open incidents.
+          </p>
+        </div>
+      </div>
       <div
         className="mt-4 overflow-x-auto"
         role="region"
@@ -109,23 +133,23 @@ function MonitorComparison({ monitors = [] }) {
         <table className="w-full min-w-[640px] border-collapse text-left text-xs">
           <thead className="text-slate-400">
             <tr>
-              <th className="border-b border-slate-800 pb-2 font-medium">Monitor</th>
-              <th className="border-b border-slate-800 pb-2 font-medium">Health</th>
-              <th className="border-b border-slate-800 pb-2 font-medium">Success</th>
-              <th className="border-b border-slate-800 pb-2 font-medium">Uptime</th>
-              <th className="border-b border-slate-800 pb-2 font-medium">p95</th>
-              <th className="border-b border-slate-800 pb-2 font-medium">Last check</th>
+              <th className="border-b border-slate-800 pb-2.5 font-medium">Monitor</th>
+              <th className="border-b border-slate-800 pb-2.5 font-medium">Health</th>
+              <th className="border-b border-slate-800 pb-2.5 font-medium">Success</th>
+              <th className="border-b border-slate-800 pb-2.5 font-medium">Uptime</th>
+              <th className="border-b border-slate-800 pb-2.5 font-medium">p95</th>
+              <th className="border-b border-slate-800 pb-2.5 font-medium">Last check</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800 text-slate-200">
+          <tbody className="divide-y divide-slate-800/80 text-slate-200 tabular-nums">
             {ordered.map((monitor) => (
-              <tr key={monitor.monitor_id}>
-                <td className="py-2.5 pr-3 font-medium">{monitor.name}</td>
-                <td className="py-2.5 pr-3">{formatHealth(monitor.health)}</td>
-                <td className="py-2.5 pr-3">{formatSuccessRate(monitor.success_rate_percentage)}</td>
-                <td className="py-2.5 pr-3">{formatAvailability(monitor.uptime_percentage)}</td>
-                <td className="py-2.5 pr-3">{formatLatency(monitor.p95_response_time_ms)}</td>
-                <td className="py-2.5">{formatTimestamp(monitor.last_check_at)}</td>
+              <tr key={monitor.monitor_id} className="transition hover:bg-slate-800/30">
+                <td className="py-3 pr-3 font-medium text-slate-100">{monitor.name}</td>
+                <td className="py-3 pr-3">{formatHealth(monitor.health)}</td>
+                <td className="py-3 pr-3">{formatSuccessRate(monitor.success_rate_percentage)}</td>
+                <td className="py-3 pr-3 font-medium">{formatAvailability(monitor.uptime_percentage)}</td>
+                <td className="py-3 pr-3">{formatLatency(monitor.p95_response_time_ms)}</td>
+                <td className="py-3 text-slate-400">{formatTimestamp(monitor.last_check_at)}</td>
               </tr>
             ))}
           </tbody>
@@ -161,21 +185,46 @@ export default function AnalyticsSection({
       ? 'Calculated from persisted checks for this monitor and its incident lifecycle.'
       : 'Calculated from persisted check results for monitors owned by your account.'
 
+  const observedBuckets = series.filter((point) => point.total_checks > 0).length
+  const latencySummary = [
+    { label: 'Mean latency', value: formatLatency(kpis.average_response_time_ms), tone: 'text-sky-300' },
+    { label: 'Median (p50)', value: formatLatency(kpis.p50_response_time_ms) },
+    { label: '95th pct (p95)', value: formatLatency(kpis.p95_response_time_ms) },
+    { label: 'Observed buckets', value: `${formatCount(observedBuckets)} / ${formatCount(series.length)}` },
+  ]
+  const uptimeSummary = [
+    {
+      label: 'Uptime',
+      value: formatAvailability(kpis.uptime_percentage),
+      tone:
+        typeof kpis.uptime_percentage === 'number'
+          ? kpis.uptime_percentage >= 99
+            ? 'text-emerald-300'
+            : kpis.uptime_percentage > 0
+              ? 'text-amber-300'
+              : 'text-rose-300'
+          : 'text-slate-300',
+    },
+    { label: 'Pass rate', value: formatSuccessRate(kpis.success_rate_percentage) },
+    { label: 'Passed', value: formatCount(kpis.successful_checks), tone: 'text-emerald-300' },
+    { label: 'Failures', value: formatCount(kpis.failed_checks), tone: kpis.failed_checks > 0 ? 'text-rose-300' : 'text-slate-300' },
+  ]
+
   return (
-    <section className="mt-10" aria-labelledby="analytics-heading">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <section className="mt-8" aria-labelledby="analytics-heading">
+      <div className="flex flex-col gap-4 border-b border-slate-800/80 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-medium text-cyan-300">Monitoring analytics</p>
-          <h2 id="analytics-heading" className="mt-1 text-xl font-semibold text-slate-50">
+          <p className="ui-eyebrow">Monitoring analytics</p>
+          <h2 id="analytics-heading" className="mt-1 text-xl font-semibold tracking-tight text-slate-50 sm:text-2xl">
             {heading}
           </h2>
           <p className="mt-1 text-sm text-slate-400">{headingDescription}</p>
         </div>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <div className="flex flex-wrap items-center gap-3">
           <span
             data-testid="analytics-connection"
             aria-live="polite"
-            className={`inline-flex items-center gap-2 self-start rounded-full border px-2.5 py-1 text-xs font-medium sm:self-auto ${connectionClass(connectionStatus)}`}
+            className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-medium ${connectionClass(connectionStatus)}`}
           >
             <span className={`h-1.5 w-1.5 rounded-full ${connectionDot(connectionStatus)}`} aria-hidden="true" />
             {connectionLabel}
@@ -190,52 +239,103 @@ export default function AnalyticsSection({
       </div>
 
       {!isLoading && !error && analytics ? (
-        <div className="mt-5 space-y-5">
-          {!live ? (
-            <Notice tone="warning">
-              Live updates are paused. Values below are the last persisted snapshot, not a live feed.
-            </Notice>
+        <div className="mt-5 space-y-6">
+          {!live || refreshError || kpis.insufficient_history || analytics.data_complete === false ? (
+            <div className="space-y-2.5">
+              {!live ? (
+                <Notice tone="warning">
+                  Live updates are paused. Values below are the last persisted snapshot, not a live feed.
+                </Notice>
+              ) : null}
+              {refreshError ? <Notice tone="warning">{refreshError}</Notice> : null}
+              {analytics.data_complete === false ? (
+                <Notice tone="info">
+                  Partial historical window: some older measurements fall outside the retained window and are shown as available counts only.
+                </Notice>
+              ) : null}
+              {kpis.insufficient_history ? (
+                <Notice tone="info">
+                  Insufficient monitoring history for this range. Only{' '}
+                  {formatCount(observedBuckets)} of{' '}
+                  {formatCount(series.length)} time buckets contain checks ({formatAvailability(kpis.coverage_percentage)} observed).
+                </Notice>
+              ) : null}
+            </div>
           ) : null}
-          {refreshError ? <Notice tone="warning">{refreshError}</Notice> : null}
-          <Notice tone="info">
-            Data freshness: generated {formatRelativeTime(analytics.generated_at)}. Values are persisted measurements, not inferred.
-          </Notice>
 
-          {kpis.insufficient_history ? (
-            <Notice tone="info">
-              Insufficient monitoring history for this range. Only{' '}
-              {formatCount(series.filter((point) => point.total_checks > 0).length)} of{' '}
-              {formatCount(series.length)} time buckets contain checks ({formatAvailability(kpis.coverage_percentage)} observed).
-            </Notice>
-          ) : null}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800/80 bg-slate-900/45 px-4 py-2.5 text-xs text-slate-400">
+            <span className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 rounded-full bg-sky-400" aria-hidden="true" />
+              Data freshness: generated {formatRelativeTime(analytics.generated_at)}. Values are persisted measurements, not inferred.
+            </span>
+            <span className="text-slate-500 tabular-nums">
+              {rangeLabel(range)} window · {formatCount(series.length)} buckets
+            </span>
+          </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-            <KpiCard label="Total monitors" value={formatCount(kpis.total_monitors)} hint={`${formatCount(kpis.enabled_monitors)} active · ${formatCount(kpis.paused_monitors)} paused`} />
+          <div className="grid gap-3 grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-5">
+            <KpiCard
+              label="Total monitors"
+              value={formatCount(kpis.total_monitors)}
+              hint={`${formatCount(kpis.enabled_monitors)} active · ${formatCount(kpis.paused_monitors)} paused`}
+            />
             <KpiCard
               label="Healthy monitors"
               value={formatCount(kpis.healthy_monitors)}
               hint={`${formatCount(kpis.degraded_monitors)} degraded · ${formatCount(kpis.unhealthy_monitors)} unhealthy · ${formatCount(kpis.unknown_health_monitors)} unknown`}
-              tone={kpis.unhealthy_monitors > 0 ? 'danger' : 'success'}
+              tone={kpis.unhealthy_monitors > 0 ? 'danger' : kpis.degraded_monitors > 0 ? 'warning' : 'success'}
             />
-            <KpiCard label="Total checks" value={formatCount(kpis.total_checks)} hint={`${formatCount(kpis.successful_checks)} successful · ${formatCount(kpis.failed_checks)} failed`} />
-            <KpiCard label="Success rate" value={formatSuccessRate(kpis.success_rate_percentage)} hint="Successful checks / total checks" />
-            <KpiCard label="Failure rate" value={formatSuccessRate(kpis.failure_rate_percentage)} hint="Complement of success rate" />
-            <KpiCard label="Observed uptime" value={formatAvailability(kpis.uptime_percentage)} hint="Buckets with no failures / observed buckets" />
-            <KpiCard label="Average response time" value={formatLatency(kpis.average_response_time_ms)} hint="Successful checks only" />
-            <KpiCard label="p50 response time" value={formatLatency(kpis.p50_response_time_ms)} hint="Successful checks only" />
-            <KpiCard label="p95 response time" value={formatLatency(kpis.p95_response_time_ms)} hint="Successful checks only" />
-            <KpiCard label="Last check" value={formatTimestamp(kpis.last_check_at)} hint={formatBucketLabel(analytics.to || analytics.range_end)} />
+            <KpiCard
+              label="Observed uptime"
+              value={formatAvailability(kpis.uptime_percentage)}
+              hint="Buckets with no failures / observed buckets"
+              tone={
+                typeof kpis.uptime_percentage === 'number'
+                  ? kpis.uptime_percentage >= 99
+                    ? 'success'
+                    : kpis.uptime_percentage > 0
+                      ? 'warning'
+                      : 'danger'
+                  : 'default'
+              }
+            />
+            <KpiCard
+              label="Success rate"
+              value={formatSuccessRate(kpis.success_rate_percentage)}
+              hint="Successful checks / total checks"
+            />
+            <KpiCard
+              label="Failure rate"
+              value={formatSuccessRate(kpis.failure_rate_percentage)}
+              hint="Complement of success rate"
+              tone={kpis.failed_checks > 0 ? 'danger' : 'default'}
+            />
+            <KpiCard
+              label="Total checks"
+              value={formatCount(kpis.total_checks)}
+              hint={`${formatCount(kpis.successful_checks)} successful · ${formatCount(kpis.failed_checks)} failed`}
+            />
+            <KpiCard
+              label="Average response time"
+              value={formatLatency(kpis.average_response_time_ms)}
+              hint="Successful checks only"
+            />
+            <KpiCard
+              label="p50 response time"
+              value={formatLatency(kpis.p50_response_time_ms)}
+              hint="Successful checks only"
+            />
+            <KpiCard
+              label="p95 response time"
+              value={formatLatency(kpis.p95_response_time_ms)}
+              hint="Successful checks only"
+            />
+            <KpiCard
+              label="Last check"
+              value={formatTimestamp(kpis.last_check_at)}
+              hint={formatBucketLabel(analytics.to || analytics.range_end)}
+            />
           </div>
-
-          <ChartFrame
-            eyebrow="Live check feed"
-            title="Recent check results"
-            description="Individual persisted checks in chronological order. Failed checks keep their own marker and are not treated as successful latency measurements."
-            legend={LIVE_STATUS_SERIES}
-            badge={`Last ${formatCount(checks.length)} checks`}
-          >
-            <LiveRecentChecksChart checks={checks} isLoading={recentLoading} />
-          </ChartFrame>
 
           {kpis.total_checks === 0 ? (
             <EmptyPanel title="No check history in this range">
@@ -244,79 +344,102 @@ export default function AnalyticsSection({
                 : 'Monitors are listed below, but Averisq has not recorded any checks in the selected time range yet.'}
             </EmptyPanel>
           ) : (
-            <div className="grid gap-4 xl:grid-cols-2 xl:gap-5">
-              <ChartFrame
-                title="Uptime over time"
-                description="Share of observed buckets with no failed checks. Empty buckets are excluded; step segments show the observed state of each bucket."
-                legend={UPTIME_SERIES}
-              >
-                <LineChart
-                  data={series}
-                  valueKey="uptime_percentage"
-                  label="Observed uptime"
-                  unit="percent"
-                  color={CHART_COLORS.emerald}
-                  formatValue={(value) => `${value}%`}
-                  formatX={formatBucketLabel}
-                  details={bucketDetails}
-                  variant="step"
-                  colorForPoint={(value) => uptimeTone(value).color}
-                />
-              </ChartFrame>
+            <div className="space-y-5">
+              <div className="grid gap-5 xl:grid-cols-2">
+                <ChartFrame
+                  eyebrow={`${rangeLabel(range)} availability`}
+                  title="Uptime over time"
+                  description="Share of observed buckets with no failed checks. Empty buckets are shown as baseline markers rather than interpolated."
+                  legend={UPTIME_SERIES}
+                  summary={uptimeSummary}
+                  className={scope === 'monitor' ? 'xl:col-span-2' : ''}
+                >
+                  <LineChart
+                    data={series}
+                    valueKey="uptime_percentage"
+                    label="Observed uptime"
+                    unit="percent"
+                    color={CHART_COLORS.emerald}
+                    formatValue={(value) => `${Math.round(value)}%`}
+                    formatX={(value) => formatXAxisTimestamp(value, range)}
+                    details={bucketDetails}
+                    variant="step"
+                    colorForPoint={(value) => uptimeTone(value).color}
+                    fixedDomain={[0, 100]}
+                    heightClass={scope === 'monitor' ? 'h-72 sm:h-80' : 'h-64 sm:h-72'}
+                  />
+                </ChartFrame>
 
-              <ChartFrame
-                title="Response-time trend"
-                description="Average response time of successful checks per bucket, with min, max, and p95 available in the tooltip."
-              >
-                <LineChart
-                  data={series}
-                  valueKey="average_response_time_ms"
-                  label="Average response time"
-                  unit="ms"
-                  color={CHART_COLORS.cyan}
-                  formatValue={(value) => `${Math.round(value)} ms`}
-                  formatX={formatBucketLabel}
-                  details={latencyDetails}
-                />
-              </ChartFrame>
+                <ChartFrame
+                  eyebrow={`${rangeLabel(range)} latency`}
+                  title="Response-time trend"
+                  description="Average response time of successful checks per bucket. Buckets with failures are marked in red; hover for min, max, and p95."
+                  summary={latencySummary}
+                  className={scope === 'monitor' ? 'xl:col-span-2' : ''}
+                >
+                  <LineChart
+                    data={series}
+                    valueKey="average_response_time_ms"
+                    label="Average response time"
+                    unit="ms"
+                    color={CHART_COLORS.cyan}
+                    formatValue={(value) => `${Math.round(value)} ms`}
+                    formatX={(value) => formatXAxisTimestamp(value, range)}
+                    details={latencyDetails}
+                    heightClass={scope === 'monitor' ? 'h-72 sm:h-80' : 'h-64 sm:h-72'}
+                  />
+                </ChartFrame>
+              </div>
 
-              <ChartFrame
-                title="Successful vs failed checks"
-                description="Check outcomes per time bucket with success rate and observation status in the tooltip."
-                legend={STATUS_SERIES}
-              >
-                <StackedBarChart
-                  data={series}
-                  series={STATUS_SERIES}
-                  label="Checks by status"
-                  formatValue={formatCount}
-                  formatX={formatBucketLabel}
-                  details={bucketDetails}
-                />
-              </ChartFrame>
+              <div className="grid gap-5 xl:grid-cols-2">
+                <ChartFrame
+                  title="Successful vs failed checks"
+                  description="Check outcomes per time bucket with success rate and observation status in the tooltip."
+                  legend={STATUS_SERIES}
+                >
+                  <StackedBarChart
+                    data={series}
+                    series={STATUS_SERIES}
+                    label="Checks by status"
+                    formatValue={formatCount}
+                    formatX={(value) => formatXAxisTimestamp(value, range)}
+                    details={bucketDetails}
+                  />
+                </ChartFrame>
 
-              <ChartFrame
-                title="Check activity"
-                description="Total checks recorded in each time bucket."
-                legend={ACTIVITY_SERIES}
-              >
-                <LineChart
-                  data={series}
-                  valueKey="total_checks"
-                  label="Check volume"
-                  unit="checks"
-                  color={CHART_COLORS.amber}
-                  formatValue={formatCount}
-                  formatX={formatBucketLabel}
-                  details={bucketDetails}
-                  variant="bars"
-                />
-              </ChartFrame>
+                <ChartFrame
+                  title="Check activity"
+                  description="Total checks recorded in each time bucket."
+                  legend={ACTIVITY_SERIES}
+                >
+                  <LineChart
+                    data={series}
+                    valueKey="total_checks"
+                    label="Check volume"
+                    unit="checks"
+                    color={CHART_COLORS.amber}
+                    formatValue={(value) => formatCount(Math.round(value))}
+                    formatX={(value) => formatXAxisTimestamp(value, range)}
+                    details={bucketDetails}
+                    variant="bars"
+                  />
+                </ChartFrame>
+              </div>
             </div>
           )}
 
-          <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 sm:p-5">
-            <h3 className="text-sm font-semibold text-slate-100">Current monitor health</h3>
+          <ChartFrame
+            eyebrow="Live check feed"
+            title="Recent check results"
+            description="Individual persisted checks in chronological order. Failed checks keep their own diamond marker and are not treated as successful latency measurements."
+            legend={LIVE_STATUS_SERIES}
+            badge={`Last ${formatCount(checks.length)} checks`}
+          >
+            <LiveRecentChecksChart checks={checks} isLoading={recentLoading} />
+          </ChartFrame>
+
+          <section className="ui-card p-5 sm:p-6">
+            <h3 className="text-base font-semibold text-slate-100">Current monitor health</h3>
             <p className="mt-1 text-xs text-slate-400">
               Derived from checks in the selected range and currently open incidents. Paused monitors are shown explicitly; monitor status only controls scheduling.
             </p>
@@ -327,17 +450,17 @@ export default function AnalyticsSection({
 
           {showComparison ? <MonitorComparison monitors={monitors} /> : null}
 
-          <details className="rounded-xl border border-slate-800 bg-slate-900/40 p-4 text-sm">
-            <summary className="cursor-pointer font-medium text-slate-200">
+          <details className="rounded-xl border border-slate-800/80 bg-slate-900/40 p-4 text-sm">
+            <summary className="cursor-pointer font-medium text-slate-200 hover:text-slate-50">
               Metric definitions
             </summary>
-            <dl className="mt-3 space-y-3 text-xs leading-5 text-slate-400">
+            <dl className="mt-3 grid gap-3 text-xs leading-5 text-slate-400 sm:grid-cols-2">
               {Object.entries(analytics.definitions || {}).map(([key, definition]) => (
-                <div key={key}>
-                  <dt className="font-semibold text-slate-300">
+                <div key={key} className="rounded-lg border border-slate-800/70 bg-slate-950/40 p-3">
+                  <dt className="font-semibold capitalize text-slate-200">
                     {key.replaceAll('_', ' ')}
                   </dt>
-                  <dd>{definition}</dd>
+                  <dd className="mt-1">{definition}</dd>
                 </div>
               ))}
             </dl>

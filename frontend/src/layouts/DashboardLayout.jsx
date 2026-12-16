@@ -1,29 +1,17 @@
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useState } from 'react'
+import { NavLink, useLocation } from 'react-router-dom'
 
+import BrandMark from '../components/common/BrandMark'
 import { useAuth } from '../context/AuthContext'
 import { useNotificationRealtime } from '../context/NotificationRealtimeContext'
 
 const NAV_LINKS = [
-  { key: 'overview', label: 'Overview', href: '/dashboard' },
-  { key: 'monitors', label: 'Monitors', href: '/monitors' },
-  { key: 'incidents', label: 'Incidents', href: '/incidents' },
-  { key: 'status-pages', label: 'Status Pages', href: '/status-pages' },
-  { key: 'settings', label: 'Settings', href: '/settings' },
-  { key: 'notifications', label: 'Notifications', href: '/notifications' },
+  { key: 'overview', label: 'Overview', href: '/dashboard', matchPrefixes: ['/dashboard', '/monitors'] },
+  { key: 'incidents', label: 'Incidents', href: '/incidents', matchPrefixes: ['/incidents'] },
+  { key: 'status-pages', label: 'Status Pages', href: '/status-pages', matchPrefixes: ['/status-pages'] },
+  { key: 'notifications', label: 'Notifications', href: '/notifications', matchPrefixes: ['/notifications'] },
+  { key: 'settings', label: 'Settings', href: '/settings', matchPrefixes: ['/settings'] },
 ]
-
-function navLinkClass({ isActive, href }) {
-  const isActiveLink =
-    isActive ||
-    (href && location.pathname.startsWith(href)) ||
-    (href === '/dashboard' && location.pathname === '/dashboard')
-
-  return `rounded-lg px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-sky-500 ${
-    isActiveLink
-      ? 'bg-sky-500/10 text-sky-300 border-b-2 border-sky-500'
-      : 'text-slate-300 hover:bg-slate-800 hover:text-slate-100'
-  }`
-}
 
 const CONNECTION_LABELS = {
   idle: 'Offline',
@@ -36,81 +24,147 @@ const CONNECTION_LABELS = {
   error: 'Connection error',
 }
 
+function isLinkActive(pathname, link) {
+  return link.matchPrefixes.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  )
+}
+
+function navLinkClass(active) {
+  return `inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-sky-500 ${
+    active
+      ? 'bg-sky-500/12 text-sky-300 ring-1 ring-inset ring-sky-500/30'
+      : 'text-slate-300 hover:bg-slate-800/80 hover:text-slate-50'
+  }`
+}
+
 export default function DashboardLayout({ children }) {
   const { logout } = useAuth()
   const { unreadCount, connectionStatus } = useNotificationRealtime()
   const location = useLocation()
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  const connectionTone =
+    connectionStatus === 'connected'
+      ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
+      : connectionStatus === 'reconnecting' || connectionStatus === 'connecting'
+        ? 'border-amber-500/35 bg-amber-500/10 text-amber-300'
+        : 'border-slate-700 bg-slate-900 text-slate-400'
+
+  const dotTone =
+    connectionStatus === 'connected'
+      ? 'bg-emerald-400 shadow-[0_0_8px_1px_rgba(52,211,153,0.6)]'
+      : connectionStatus === 'reconnecting' || connectionStatus === 'connecting'
+        ? 'bg-amber-400'
+        : 'bg-slate-500'
 
   return (
-    <div className="min-h-screen bg-slate-950">
-      <header className="border-b border-slate-800 bg-slate-950/95 backdrop-blur-md shadow-sm">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-          <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-center">
-            <Link to="/dashboard" className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-500 font-bold text-slate-950">
-                A
-              </div>
-              <div>
-                <p className="font-semibold tracking-tight text-slate-100">Averisq</p>
-                <p className="text-xs text-slate-400">Reliability dashboard</p>
-              </div>
-            </Link>
+    <div className="min-h-screen bg-slate-950 text-slate-100">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-sky-500 focus:px-4 focus:py-2 focus:font-semibold focus:text-slate-950"
+      >
+        Skip to content
+      </a>
 
-            <nav aria-label="Primary" className="flex min-w-0 flex-wrap items-center gap-2">
-              {NAV_LINKS.map((navLink) => {
-                const isActive =
-                  location.pathname === navLink.href ||
-                  (navLink.href === '/dashboard' && location.pathname === '/dashboard')
-                return (
-                  <NavLink
-                    key={navLink.key}
-                    to={navLink.href}
-                    className={navLinkClass({ isActive, href: navLink.href })}
-                  >
-                    {navLink.label}
-                  </NavLink>
-                )
-              })}
-            </nav>
-          </div>
+      <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex h-16 items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-6">
+              <BrandMark to="/dashboard" subtitle="Reliability workspace" />
 
-          <div className="flex items-center gap-3">
-            <div className="relative">
-              <div
-                className={`relative inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-medium ${
-                  connectionStatus === 'connected'
-                    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                    : connectionStatus === 'reconnecting' || connectionStatus === 'connecting'
-                      ? 'border-amber-500/40 bg-amber-500/10 text-amber-300'
-                      : 'border-slate-700 bg-slate-900 text-slate-400'
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    connectionStatus === 'connected'
-                      ? 'bg-emerald-400'
-                      : connectionStatus === 'reconnecting' || connectionStatus === 'connecting'
-                        ? 'bg-amber-400'
-                        : 'bg-slate-500'
-                  }`}
-                />
-                {CONNECTION_LABELS[connectionStatus] || 'Offline'}
-              </div>
+              <nav aria-label="Primary" className="hidden min-w-0 items-center gap-1 md:flex">
+                {NAV_LINKS.map((navLink) => {
+                  const active = isLinkActive(location.pathname, navLink)
+                  return (
+                    <NavLink
+                      key={navLink.key}
+                      to={navLink.href}
+                      className={navLinkClass(active)}
+                    >
+                      <span>{navLink.label}</span>
+                      {navLink.key === 'notifications' && unreadCount > 0 ? (
+                        <span className="inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-sky-500/20 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-sky-300">
+                          {unreadCount > 99 ? '99+' : unreadCount}
+                        </span>
+                      ) : null}
+                    </NavLink>
+                  )
+                })}
+              </nav>
             </div>
 
-            <button
-              type="button"
-              onClick={logout}
-              className="rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 focus:ring-offset-slate-950"
-            >
-              Log out
-            </button>
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              <div
+                className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-medium ${connectionTone}`}
+              >
+                <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${dotTone}`} />
+                <span>{CONNECTION_LABELS[connectionStatus] || 'Offline'}</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={logout}
+                className="hidden rounded-lg border border-slate-700/90 bg-slate-900/70 px-3 py-1.5 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 sm:inline-flex"
+              >
+                Log out
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((open) => !open)}
+                aria-expanded={mobileMenuOpen}
+                aria-label="Toggle navigation menu"
+                className="inline-flex items-center justify-center rounded-lg border border-slate-700/90 bg-slate-900/70 p-2 text-slate-200 transition hover:bg-slate-800 md:hidden"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5" aria-hidden="true">
+                  {mobileMenuOpen ? (
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+                  ) : (
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+                  )}
+                </svg>
+              </button>
+            </div>
           </div>
+
+          {mobileMenuOpen ? (
+            <div className="border-t border-slate-800/80 py-3 md:hidden">
+              <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
+                {NAV_LINKS.map((navLink) => {
+                  const active = isLinkActive(location.pathname, navLink)
+                  return (
+                    <NavLink
+                      key={navLink.key}
+                      to={navLink.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={navLinkClass(active)}
+                    >
+                      <span>{navLink.label}</span>
+                      {navLink.key === 'notifications' && unreadCount > 0 ? (
+                        <span className="ml-auto inline-flex min-w-[1.25rem] items-center justify-center rounded-full bg-sky-500/20 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-sky-300">
+                          {unreadCount > 99 ? '99+' : unreadCount}
+                        </span>
+                      ) : null}
+                    </NavLink>
+                  )
+                })}
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="mt-2 rounded-lg border border-slate-700 px-3 py-2 text-left text-sm font-medium text-slate-200 transition hover:bg-slate-800 sm:hidden"
+                >
+                  Log out
+                </button>
+              </nav>
+            </div>
+          ) : null}
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+      <main id="main-content" className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        {children}
+      </main>
     </div>
   )
 }

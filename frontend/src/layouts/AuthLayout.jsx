@@ -1,27 +1,21 @@
-import { Link } from 'react-router-dom'
+import BrandMark from '../components/common/BrandMark'
 
 export default function AuthLayout({ title, subtitle, children, footer }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-4 py-10">
-      <div className="w-full max-w-md">
-        <div className="mb-8 flex items-center gap-3">
-          <Link
-            to="/"
-            aria-label="Averisq home"
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500 text-lg font-bold text-slate-950"
-          >
-            A
-          </Link>
-          <div>
-            <p className="text-lg font-semibold tracking-tight text-slate-100">Averisq</p>
-            <p className="text-xs text-slate-400">API reliability platform</p>
-          </div>
+    <main className="relative flex min-h-screen items-center justify-center bg-slate-950 px-4 py-12">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(14,165,233,0.08),transparent_55%)]"
+      />
+      <div className="relative w-full max-w-md">
+        <div className="mb-7 flex items-center justify-between">
+          <BrandMark to="/" subtitle="API reliability platform" />
         </div>
 
-        <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 shadow-2xl shadow-black/20 sm:p-8">
+        <section className="ui-card-elevated p-6 sm:p-8">
           <h1 className="text-2xl font-semibold tracking-tight text-slate-50">{title}</h1>
-          <p className="mt-2 text-sm text-slate-400">{subtitle}</p>
-          <div className="mt-7">{children}</div>
+          <p className="mt-2 text-sm leading-6 text-slate-400">{subtitle}</p>
+          <div className="mt-6">{children}</div>
         </section>
 
         {footer ? (

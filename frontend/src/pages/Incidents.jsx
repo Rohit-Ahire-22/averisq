@@ -170,7 +170,7 @@ export default function Incidents() {
             <select
               value={statusFilter}
               onChange={(e) => { setStatusFilter(e.target.value); setOffset(0); offsetRef.current = 0 }}
-              className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-slate-200 focus:border-sky-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/30"
+              className="input py-2"
             >
               {statusOptions.map((opt) => <option key={opt.value || 'all'} value={opt.value}>{opt.label}</option>)}
             </select>

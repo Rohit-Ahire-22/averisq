@@ -719,11 +719,27 @@ export default function MonitorDetail() {
             eyebrow="Monitor detail"
             title="Monitor details"
             description="Configuration, recorded metrics, and recent checks for this monitor."
+            actions={
+              !monitorLoading && !monitorError && monitor ? (
+                <button
+                  type="button"
+                  onClick={handleStatusToggle}
+                  disabled={statusUpdating}
+                  className="btn-secondary disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {statusUpdating
+                    ? 'Updating...'
+                    : monitor.status === 'active'
+                      ? 'Pause monitoring'
+                      : 'Resume monitoring'}
+                </button>
+              ) : null
+            }
           />
         </div>
       </section>
 
-      <section className="mt-8">
+      <section className="mt-6">
         {monitorLoading ? <LoadingPanel>Loading monitor...</LoadingPanel> : null}
 
         {!monitorLoading && monitorError ? (
@@ -732,27 +748,14 @@ export default function MonitorDetail() {
           </ErrorPanel>
         ) : null}
 
+        {statusError ? (
+          <div className="mb-4">
+            <ErrorPanel>{statusError}</ErrorPanel>
+          </div>
+        ) : null}
+
         {!monitorLoading && !monitorError && monitor ? (
-          <>
-            <MonitorInfoCard monitor={monitor} />
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={handleStatusToggle}
-                disabled={statusUpdating}
-                className="rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {statusUpdating
-                  ? 'Updating...'
-                  : monitor.status === 'active'
-                    ? 'Pause monitoring'
-                    : 'Resume monitoring'}
-              </button>
-              {statusError ? (
-                <ErrorPanel>{statusError}</ErrorPanel>
-              ) : null}
-            </div>
-          </>
+          <MonitorInfoCard monitor={monitor} />
         ) : null}
       </section>
 
@@ -776,14 +779,32 @@ export default function MonitorDetail() {
         />
       </div>
 
-      <div className="mt-10">
-        <section aria-labelledby="monitor-incidents-heading">
+      <div className="mt-10 grid gap-8 xl:grid-cols-12 xl:items-start">
+        <div className="xl:col-span-7">
+          <ResultHistory
+            monitorId={monitorId}
+            results={results}
+            total={resultsTotal}
+            limit={resultsLimit}
+            offset={resultsOffset}
+            isLoading={resultsLoading}
+            error={resultsError}
+            filters={resultFilters}
+            onFiltersChange={handleFiltersChange}
+            onRetry={() => loadResults(resultsOffset)}
+            onPrevious={() => loadResults(Math.max(0, resultsOffset - resultsLimit))}
+            onNext={() => loadResults(resultsOffset + resultsLimit)}
+          />
+        </div>
+
+        <section aria-labelledby="monitor-incidents-heading" className="xl:col-span-5">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 id="monitor-incidents-heading" className="text-2xl font-semibold tracking-tight text-slate-50">
+              <p className="ui-eyebrow">Reliability log</p>
+              <h2 id="monitor-incidents-heading" className="mt-1 text-xl font-semibold tracking-tight text-slate-50">
                 Incidents
               </h2>
-              <p className="mt-2 text-sm text-slate-400">Incident lifecycle for this monitor.</p>
+              <p className="mt-1 text-xs text-slate-400">Incident lifecycle for this monitor.</p>
             </div>
             <Link
               to="/incidents"
@@ -802,7 +823,7 @@ export default function MonitorDetail() {
           ) : null}
           {!incidentsLoading && !incidentsError && incidents.length > 0 ? (
             <>
-              <ul className="space-y-4">
+              <ul className="space-y-3">
                 {incidents.map((incident) => (
                   <IncidentListItem key={incident.id} incident={incident} monitorName={monitor?.name} />
                 ))}
@@ -818,23 +839,6 @@ export default function MonitorDetail() {
             </>
           ) : null}
         </section>
-      </div>
-
-      <div className="mt-10">
-        <ResultHistory
-          monitorId={monitorId}
-          results={results}
-          total={resultsTotal}
-          limit={resultsLimit}
-          offset={resultsOffset}
-          isLoading={resultsLoading}
-          error={resultsError}
-          filters={resultFilters}
-          onFiltersChange={handleFiltersChange}
-          onRetry={() => loadResults(resultsOffset)}
-          onPrevious={() => loadResults(Math.max(0, resultsOffset - resultsLimit))}
-          onNext={() => loadResults(resultsOffset + resultsLimit)}
-        />
       </div>
     </DashboardLayout>
   )

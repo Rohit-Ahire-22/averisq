@@ -6,13 +6,16 @@ export default function MonitorStatistics({ statistics, isLoading, error, onRetr
   return (
     <section aria-labelledby="statistics-heading">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2
-          id="statistics-heading"
-          className="text-xl font-semibold tracking-tight text-slate-100"
-        >
-          Statistics
-        </h2>
-        <p className="text-xs text-slate-500">All checks recorded for this monitor</p>
+        <div>
+          <p className="ui-eyebrow">All-time summary</p>
+          <h2
+            id="statistics-heading"
+            className="mt-1 text-xl font-semibold tracking-tight text-slate-50"
+          >
+            Statistics
+          </h2>
+        </div>
+        <p className="text-xs text-slate-400">All checks recorded for this monitor</p>
       </div>
 
       <div className="mt-4">
@@ -23,7 +26,7 @@ export default function MonitorStatistics({ statistics, isLoading, error, onRetr
         ) : null}
 
         {!isLoading && !error && statistics ? (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
             <StatisticsCard label="Total checks" value={formatCount(statistics.total_checks)} />
             <StatisticsCard
               label="Successful checks"

@@ -364,7 +364,7 @@ export default function Dashboard() {
           <button
             type="button"
             onClick={openCreateForm}
-            className="rounded-lg bg-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400"
+            className="btn-primary"
           >
             New monitor
           </button>
@@ -372,31 +372,33 @@ export default function Dashboard() {
       />
 
       {!isLoading && !listError ? (
-        <p className="mt-6 text-sm text-slate-400">
-          Monitors: {total} of {ACCOUNT_LIMITS.monitors} used. Up to{' '}
-          {ACCOUNT_LIMITS.activeMonitors} monitors can be active at once; pause a monitor to
-          activate another.
-        </p>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-slate-900/45 px-4 py-3 text-sm text-slate-400">
+          <p>
+            Monitors: {total} of {ACCOUNT_LIMITS.monitors} used. Up to{' '}
+            {ACCOUNT_LIMITS.activeMonitors} monitors can be active at once; pause a monitor to
+            activate another.
+          </p>
+        </div>
       ) : null}
 
       {actionError ? (
-        <div className="mt-6">
+        <div className="mt-5">
           <Notice tone="error">{actionError}</Notice>
         </div>
       ) : null}
 
       {successMessage ? (
-        <div className="mt-6">
+        <div className="mt-5">
           <Notice tone="success">{successMessage}</Notice>
         </div>
       ) : null}
 
-      <section className="mt-8">
+      <section className="mt-6">
         {isLoading ? (
           <div
             role="status"
             aria-label="monitors"
-            className="rounded-xl border border-slate-800 bg-slate-900/60 p-8 text-center text-sm text-slate-400"
+            className="ui-card p-10 text-center text-sm text-slate-400"
           >
             Loading monitors...
           </div>
@@ -408,27 +410,27 @@ export default function Dashboard() {
             <button
               type="button"
               onClick={() => loadMonitors(offsetRef.current)}
-              className="rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+              className="btn-secondary"
             >
               Retry
             </button>
           </div>
         ) : null}
 
-   {!isLoading && !listError && monitors.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-700 bg-slate-900/40 p-10 text-center">
-            <div className="h-12 w-12 rounded-full border border-slate-800/50 mx-auto mb-4 flex items-center justify-center">
+        {!isLoading && !listError && monitors.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-slate-700/80 bg-slate-900/40 p-10 text-center">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-slate-800 bg-slate-900 text-slate-500">
               <svg
-                className="h-6 w-6 text-slate-500"
+                className="h-6 w-6"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.5"
+                strokeWidth="1.6"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden="true"
               >
-                <path d="M3 3v2m6 14v2m6-8v2M7 7h.01M12 7h.01M17 7h.01M7 12h.01M12 12h.01M17 12h.01M7 17h.01M12 17h.01M17 17h.01M3 11l12 4l-3 9l-9-2v4h12v-4L3 11z" />
+                <path d="M3 12h4l2.5-6.5L13.5 18l2.5-6h5" />
               </svg>
             </div>
             <h2 className="text-lg font-semibold text-slate-100">No monitors yet</h2>
@@ -438,8 +440,8 @@ export default function Dashboard() {
           </div>
         ) : null}
 
- {!isLoading && !listError && monitors.length > 0 ? (
-          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-6">
+        {!isLoading && !listError && monitors.length > 0 ? (
+          <div className="space-y-4">
             <MonitorCardList
               monitors={monitors}
               busyId={isDeleting ? deleteTarget?.id : null}
@@ -454,7 +456,7 @@ export default function Dashboard() {
               onPrevious={() => loadMonitors(Math.max(0, offset - PAGE_SIZE))}
               onNext={() => loadMonitors(offset + PAGE_SIZE)}
             />
-          </section>
+          </div>
         ) : null}
       </section>
 

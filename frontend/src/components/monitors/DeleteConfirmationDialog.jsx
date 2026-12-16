@@ -10,26 +10,38 @@ export default function DeleteConfirmationDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="delete-monitor-title"
-        className="max-h-[calc(100vh-1.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl supports-[height:100dvh]:max-h-[calc(100dvh-1.5rem)]"
+        className="ui-card-elevated max-h-[calc(100vh-1.5rem)] w-full max-w-md overflow-y-auto overscroll-contain p-6 supports-[height:100dvh]:max-h-[calc(100dvh-1.5rem)]"
       >
-        <h2
-          id="delete-monitor-title"
-          className="text-xl font-semibold tracking-tight text-slate-50"
-        >
-          Delete monitor
-        </h2>
-        <p className="mt-3 text-sm leading-6 text-slate-400">
-          Delete <strong className="text-slate-100">{monitor.name}</strong>? This cannot be
-          undone. The monitor URL is{' '}
-          <span className="break-all text-slate-300">{monitor.url}</span>.
-        </p>
+        <div className="flex items-start gap-3">
+          <span
+            aria-hidden="true"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-rose-500/35 bg-rose-500/10 text-rose-400"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v4m0 3.5h.01M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+            </svg>
+          </span>
+          <div>
+            <h2
+              id="delete-monitor-title"
+              className="text-xl font-semibold tracking-tight text-slate-50"
+            >
+              Delete monitor
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-slate-400">
+              Delete <strong className="text-slate-100">{monitor.name}</strong>? This cannot be
+              undone. The monitor URL is{' '}
+              <span className="break-all font-mono text-xs text-slate-300">{monitor.url}</span>.
+            </p>
+          </div>
+        </div>
 
-        <div className="mt-6 flex justify-end gap-3">
+        <div className="mt-6 flex justify-end gap-3 border-t border-slate-800 pt-4">
           <button
             type="button"
             onClick={onCancel}
             disabled={isDeleting}
-            className="rounded-lg border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500 disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn-secondary disabled:cursor-not-allowed disabled:opacity-60"
           >
             Cancel
           </button>

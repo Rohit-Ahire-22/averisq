@@ -7,6 +7,7 @@ import {
   ChartSurface,
   ChartTooltip,
   clamp,
+  computeXTickIndices,
 } from './chartVisuals'
 
 const {
@@ -25,23 +26,23 @@ export default function StackedBarChart({
   formatValue = (value) => String(value),
   formatX = (value) => String(value),
   details = () => [],
+  heightClass = 'h-64 sm:h-72',
 }) {
   const [hovered, setHovered] = useState(null)
   const id = useId().replace(/:/g, '')
 
-  const points = data
-    .map((item, index) => {
-      const segments = series.map((entry) => ({
-        ...entry,
-        value: Math.max(0, Number(item?.[entry.key]) || 0),
-      }))
-      return {
-        item,
-        index,
-        segments,
-        total: segments.reduce((sum, segment) => sum + segment.value, 0),
-      }
-    })
+  const points = data.map((item, index) => {
+    const segments = series.map((entry) => ({
+      ...entry,
+      value: Math.max(0, Number(item?.[entry.key]) || 0),
+    }))
+    return {
+      item,
+      index,
+      segments,
+      total: segments.reduce((sum, segment) => sum + segment.value, 0),
+    }
+  })
 
   if (points.length === 0) {
     return (
@@ -51,21 +52,26 @@ export default function StackedBarChart({
     )
   }
 
-  const max = Math.max(...points.map((point) => point.total))
+  const max = Math.max(1, ...points.map((point) => point.total))
   const plotWidth = WIDTH - LEFT - RIGHT
   const plotHeight = HEIGHT - TOP - BOTTOM
   const baseY = TOP + plotHeight
   const slot = plotWidth / Math.max(data.length, 1)
-  const barWidth = clamp(slot * 0.62, 4, 26)
-  const lastIndex = points[points.length - 1].index
+  const barWidth = slot < 5 ? Math.max(1.5, slot * 0.78) : clamp(slot * 0.62, 4, 28)
+  const xTickIndices = computeXTickIndices(points.length, 6)
+
   const focusX = hovered ? LEFT + hovered.index * slot + slot / 2 : 0
-  const tooltipWidth = 204
+  const tooltipWidth = 212
   const tooltipRows = hovered ? details(hovered.item).filter(Boolean) : []
   const detailStart = 94
   const tooltipLineCount = hovered ? hovered.segments.length + tooltipRows.length : 0
   const tooltipHeight = detailStart + Math.max(tooltipLineCount - 1, 0) * 17 + 16
   const tooltipX = hovered
-    ? clamp(focusX - tooltipWidth / 2, LEFT, WIDTH - RIGHT - tooltipWidth)
+    ? clamp(
+        focusX + 14 + tooltipWidth <= WIDTH - RIGHT ? focusX + 14 : focusX - tooltipWidth - 14,
+        LEFT,
+        WIDTH - RIGHT - tooltipWidth,
+      )
     : 0
   const tooltipY = hovered ? clamp(TOP + 12, TOP, baseY - tooltipHeight - 4) : 0
 
@@ -88,7 +94,7 @@ export default function StackedBarChart({
     <ChartSurface>
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="chart-svg h-56 w-full min-w-[560px] sm:h-64 sm:min-w-0"
+        className={`chart-svg w-full min-w-[540px] sm:min-w-0 ${heightClass}`}
         role="img"
         aria-label={`${label} with ${points.length} buckets`}
         tabIndex={0}
@@ -124,9 +130,9 @@ export default function StackedBarChart({
           })}
         </defs>
 
-        {[0, 0.5, 1].map((fraction) => {
+        {[0, 0.25, 0.5, 0.75, 1].map((fraction) => {
           const y = TOP + plotHeight * fraction
-          const value = max * (1 - fraction)
+          const value = Math.round(max * (1 - fraction))
           return (
             <g key={fraction}>
               <line
@@ -135,19 +141,54 @@ export default function StackedBarChart({
                 y1={y}
                 y2={y}
                 stroke={fraction === 1 ? CHART_COLORS.gridStrong : CHART_COLORS.grid}
-                strokeOpacity={fraction === 1 ? 0.9 : 0.62}
+                strokeOpacity={fraction === 1 ? 0.95 : 0.6}
                 strokeWidth="1"
-                strokeDasharray={fraction === 1 ? undefined : '3 6'}
+                strokeDasharray={fraction === 1 ? undefined : '3 5'}
                 vectorEffect="non-scaling-stroke"
               />
               <text
                 x={LEFT - 10}
                 y={y + 4}
-                fill={CHART_COLORS.axis}
+                fill={CHART_COLORS.axisStrong}
                 fontSize="11"
+                fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
                 textAnchor="end"
               >
                 {formatValue(value)}
+              </text>
+            </g>
+          )
+        })}
+
+        {xTickIndices.map((tickIndex) => {
+          const tickPoint = points[tickIndex]
+          if (!tickPoint) return null
+          const x = LEFT + tickIndex * slot + slot / 2
+          const isFirst = tickIndex === 0
+          const isLast = tickIndex === points.length - 1
+          return (
+            <g key={`xtick-${tickIndex}`}>
+              {!isFirst && !isLast ? (
+                <line
+                  x1={x}
+                  x2={x}
+                  y1={TOP}
+                  y2={baseY}
+                  stroke={CHART_COLORS.grid}
+                  strokeOpacity="0.4"
+                  strokeWidth="1"
+                  strokeDasharray="2 6"
+                  vectorEffect="non-scaling-stroke"
+                />
+              ) : null}
+              <text
+                x={x}
+                y={HEIGHT - 12}
+                fill={isLast ? CHART_COLORS.axisStrong : CHART_COLORS.axis}
+                fontSize="11"
+                textAnchor="middle"
+              >
+                {formatX(tickPoint.item.bucket_start)}
               </text>
             </g>
           )
@@ -160,9 +201,9 @@ export default function StackedBarChart({
             y1={TOP}
             y2={baseY}
             stroke={CHART_COLORS.axisStrong}
-            strokeOpacity="0.36"
+            strokeOpacity="0.38"
             strokeWidth="1"
-            strokeDasharray="3 5"
+            strokeDasharray="3 4"
             vectorEffect="non-scaling-stroke"
           />
         ) : null}
@@ -172,7 +213,6 @@ export default function StackedBarChart({
           const heights = point.segments.map((segment) =>
             segment.value > 0 ? Math.max(3, (segment.value / max) * plotHeight) : 0,
           )
-          const totalHeight = heights.reduce((sum, height) => sum + height, 0)
           let stackedHeight = 0
           const isHovered = hovered?.index === point.index
 
@@ -189,27 +229,39 @@ export default function StackedBarChart({
                   fillOpacity="0.08"
                 />
               ) : null}
-              <g clipPath={`url(#stack-clip-${id}-${point.index})`}>
-                {point.segments.map((segment, segmentIndex) => {
-                  const height = heights[segmentIndex]
-                  const y = baseY - stackedHeight - height
-                  stackedHeight += height
-                  if (height <= 0) return null
+              {point.total === 0 ? (
+                <rect
+                  x={x}
+                  y={baseY - 2}
+                  width={barWidth}
+                  height="2"
+                  rx="1"
+                  fill={CHART_COLORS.gridStrong}
+                  fillOpacity="0.5"
+                />
+              ) : (
+                <g clipPath={`url(#stack-clip-${id}-${point.index})`}>
+                  {point.segments.map((segment, segmentIndex) => {
+                    const height = heights[segmentIndex]
+                    const y = baseY - stackedHeight - height
+                    stackedHeight += height
+                    if (height <= 0) return null
 
-                  return (
-                    <rect
-                      key={segment.key}
-                      data-chart-bar="true"
-                      x={x}
-                      y={y}
-                      width={barWidth}
-                      height={height}
-                      fill={segment.color}
-                      fillOpacity={isHovered ? 1 : 0.88}
-                    />
-                  )
-                })}
-              </g>
+                    return (
+                      <rect
+                        key={segment.key}
+                        data-chart-bar="true"
+                        x={x}
+                        y={y}
+                        width={barWidth}
+                        height={height}
+                        fill={segment.color}
+                        fillOpacity={isHovered ? 1 : 0.88}
+                      />
+                    )
+                  })}
+                </g>
+              )}
             </g>
           )
         })}
@@ -237,46 +289,17 @@ export default function StackedBarChart({
           </g>
         ))}
 
-        {points.length === 1 ? (
-          <text
-            x={LEFT + slot / 2}
-            y={HEIGHT - 10}
-            fill={CHART_COLORS.axisStrong}
-            fontSize="11"
-            textAnchor="middle"
-          >
-            {formatX(points[0].item.bucket_start)}
-          </text>
-        ) : (
-          <>
-            <text
-              x={LEFT + slot / 2}
-              y={HEIGHT - 10}
-              fill={CHART_COLORS.axis}
-              fontSize="11"
-              textAnchor="middle"
-            >
-              {formatX(points[0].item.bucket_start)}
-            </text>
-            <text
-              x={LEFT + lastIndex * slot + slot / 2}
-              y={HEIGHT - 10}
-              fill={CHART_COLORS.axisStrong}
-              fontSize="11"
-              textAnchor="middle"
-            >
-              {formatX(points[points.length - 1].item.bucket_start)}
-            </text>
-          </>
-        )}
-
         {hovered ? (
           <ChartTooltip
             x={tooltipX}
             y={tooltipY}
             width={tooltipWidth}
             height={tooltipHeight}
-            accent={CHART_COLORS.emerald}
+            accent={
+              hovered.segments.some((s) => s.key === 'failed_checks' && s.value > 0)
+                ? CHART_COLORS.rose
+                : CHART_COLORS.emerald
+            }
           >
             <text x="14" y="20" fill={CHART_COLORS.axisStrong} fontSize="11">
               {formatX(hovered.item.bucket_start)}

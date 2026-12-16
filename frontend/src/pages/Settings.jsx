@@ -280,7 +280,7 @@ export default function Settings() {
                 These settings affect email only. In-app notifications, unread counts, and real-time toasts are unchanged.
               </p>
               {!status?.email_verified ? (
-                <div className="mt-3 rounded-lg border border-rose-500/40 bg-rose-500/10 p-4 space-y-2">
+                <div className="mt-4 space-y-2">
                   <Notice tone="error">
                     Verify your account email address before incident email notifications can be delivered.
                   </Notice>
@@ -298,11 +298,11 @@ export default function Settings() {
                   disabled={saving}
                   onChange={handleMasterChange}
                 />
-                <div className="mt-3 rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 space-y-2">
-                  <p className="text-xs text-amber-300">
+                <Notice tone="warning">
+                  <span className="text-xs">
                     Incident-specific emails require master notifications to be enabled.
-                  </p>
-                </div>
+                  </span>
+                </Notice>
                 <Toggle
                   label="Incident opened emails"
                   description="Email me when a monitor incident opens."

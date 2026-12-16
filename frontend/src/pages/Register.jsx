@@ -2,6 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { getApiErrorMessage, getApiFieldErrors } from '../api/axios'
+import Notice from '../components/common/Notice'
+import {
+  EyeIcon,
+  GitHubIcon,
+  GoogleIcon,
+  LockIcon,
+  MailIcon,
+} from '../components/common/OAuthIcons'
 import { useAuth } from '../context/AuthContext'
 import AuthLayout from '../layouts/AuthLayout'
 import { safeRedirectPath } from '../utils/redirects'
@@ -36,6 +44,7 @@ export function Register() {
   const [successMessage, setSuccessMessage] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [oauthProvider, setOauthProvider] = useState(null)
+  const [showPassword, setShowPassword] = useState(false)
 
   const from = location.state?.from
   const stateRedirect =
@@ -108,40 +117,6 @@ export function Register() {
     }
   }
 
-  const googleSvg = (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="shrink-0 mr-2"
-      aria-hidden="true"
-      role="img"
-      aria-label="Google"
-    >
-      <path d="M22.54 5.54a.75.75 0 0 1 .68 1.41l-7.51 15.9a.75.75 0 0 1-1.13.94h-9.63l7.51 15.9a.75.75 0 1 1-1.07 1.25H2.1a.75.75 0 1 1 0-1.5h12.17l-5.05-13.05a.75.75 0 0 1 .68-1.41zM5.05 13.5a.75.75 0 1 1 0-1.5h13.77l-6.14 10.05a.75.75 0 0 1-.68.94H5.73l-6.14-10.05a.75.75 0 0 1-.68-1.41z" />
-    </svg>
-  )
-
-  const githubSvg = (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      className="shrink-0 mr-2"
-      aria-hidden="true"
-      role="img"
-      aria-label="GitHub"
-    >
-      <path d="M12 0h.08l2.29 6.87a.32.32 0 0 0 .26.23l1.87-1.55a.32.32 0 0 0-.1-.36l-1.87-4.66a.32.32 0 0 0-.32-.26l-2.29 1.55a.31.31 0 0 0 0 .43l2.29 6.86a.32.32 0 0 0 .25.3l1.86-1.55a.32.32 0 0 0-.1.36l1.86 4.66a.32.32 0 0 0 .32.26l2.29-1.55a.31.31 0 0 0 0-.43l-2.29-6.86a.32.32 0 0 0-.25-.3l-1.86 1.55a.31.31 0 0 0-.32-.26l-2.29-6.86a.31.31 0 0 0-.25-.3l-1.86-1.55a.32.32 0 0 0-.32-.26L12 0H.08z" />
-    </svg>
-  )
-
   return (
     <AuthLayout
       title="Create account"
@@ -156,65 +131,52 @@ export function Register() {
       }
     >
       {formError ? (
-        <div
-          className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200"
-          role="alert"
-        >
-          {formError}
+        <div className="mb-5">
+          <Notice tone="error">{formError}</Notice>
         </div>
       ) : null}
 
       {successMessage ? (
-        <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
-          <p>{successMessage}</p>
-          <Link
-            className="mt-2 inline-flex font-medium text-emerald-300 underline decoration-emerald-500/50 underline-offset-4"
-            to="/login"
-          >
-            Go to sign in
-          </Link>
+        <div className="mb-5">
+          <Notice tone="success">
+            <p>{successMessage}</p>
+            <Link
+              className="mt-2 inline-flex font-medium text-emerald-300 underline decoration-emerald-500/50 underline-offset-4"
+              to="/login"
+            >
+              Go to sign in
+            </Link>
+          </Notice>
         </div>
       ) : null}
 
-      <div className="mt-6 grid gap-3">
+      <div className="grid gap-3">
         <button
           type="button"
-          className="btn-secondary w-full"
+          className="btn-secondary h-11 w-full"
           onClick={() => handleOAuth('google')}
           disabled={isSubmitting || oauthProvider !== null}
         >
-          {googleSvg}
-          Continue with Google
+          <GoogleIcon className="h-[18px] w-[18px]" />
+          <span>{oauthProvider === 'google' ? 'Redirecting...' : 'Continue with Google'}</span>
         </button>
         <button
           type="button"
-          className="btn-secondary w-full"
+          className="btn-secondary h-11 w-full"
           onClick={() => handleOAuth('github')}
           disabled={isSubmitting || oauthProvider !== null}
         >
-          {githubSvg}
-          Continue with GitHub
+          <GitHubIcon className="h-[18px] w-[18px]" />
+          <span>{oauthProvider === 'github' ? 'Redirecting...' : 'Continue with GitHub'}</span>
         </button>
       </div>
 
-      <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-slate-500">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="shrink-0 text-slate-400 mr-1"
-          aria-hidden="true"
-          role="img"
-        >
-          <path d="M4 4h16c1.1 0 2 .9 2 2l-1 11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1l-1-11a2 2 0 0 1 2-2z" />
-          <polyline points="22 4 12 14 2 4" />
-        </svg>
-        <span>Or</span>
+      <div className="my-6 flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.16em] text-slate-500">
+        <div className="h-px flex-1 bg-slate-800" />
+        <span className="inline-flex items-center gap-1.5 text-slate-400">
+          <MailIcon className="h-3.5 w-3.5 text-slate-500" />
+          Or with email
+        </span>
         <div className="h-px flex-1 bg-slate-800" />
       </div>
 
@@ -223,16 +185,22 @@ export function Register() {
           <label className="label" htmlFor="register-email">
             Email
           </label>
-          <input
-            autoComplete="email"
-            className="input"
-            id="register-email"
-            name="email"
-            onChange={handleChange}
-            required
-            type="email"
-            value={values.email}
-          />
+          <div className="relative">
+            <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-500">
+              <MailIcon className="h-4 w-4" />
+            </span>
+            <input
+              autoComplete="email"
+              className="input pl-10"
+              id="register-email"
+              name="email"
+              onChange={handleChange}
+              placeholder="you@company.com"
+              required
+              type="email"
+              value={values.email}
+            />
+          </div>
           {fieldErrors.email ? (
             <p className="mt-2 text-sm text-rose-300">{fieldErrors.email}</p>
           ) : null}
@@ -242,16 +210,32 @@ export function Register() {
           <label className="label" htmlFor="register-password">
             Password
           </label>
-          <input
-            autoComplete="new-password"
-            className="input"
-            id="register-password"
-            name="password"
-            onChange={handleChange}
-            required
-            type="password"
-            value={values.password}
-          />
+          <div className="relative">
+            <span className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-500">
+              <LockIcon className="h-4 w-4" />
+            </span>
+            <input
+              autoComplete="new-password"
+              className="input pl-10 pr-10"
+              id="register-password"
+              name="password"
+              onChange={handleChange}
+              placeholder="Create a password"
+              required
+              type={showPassword ? 'text' : 'password'}
+              value={values.password}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((current) => !current)}
+              aria-label={showPassword ? 'Hide input' : 'Reveal input'}
+              aria-pressed={showPassword}
+              aria-controls="register-password"
+              className="absolute inset-y-0 right-2 flex items-center rounded-md px-1.5 text-slate-400 transition hover:text-slate-200"
+            >
+              <EyeIcon off={showPassword} className="h-4 w-4" />
+            </button>
+          </div>
           {fieldErrors.password ? (
             <p className="mt-2 text-sm text-rose-300">
               {fieldErrors.password}
@@ -259,7 +243,7 @@ export function Register() {
           ) : null}
         </div>
 
-        <button className="btn-primary w-full" disabled={isSubmitting} type="submit">
+        <button className="btn-primary h-11 w-full" disabled={isSubmitting} type="submit">
           {isSubmitting ? 'Creating account...' : 'Create account'}
         </button>
       </form>
