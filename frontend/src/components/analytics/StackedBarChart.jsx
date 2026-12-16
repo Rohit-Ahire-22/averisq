@@ -61,11 +61,11 @@ export default function StackedBarChart({
   const xTickIndices = computeXTickIndices(points.length, 6)
 
   const focusX = hovered ? LEFT + hovered.index * slot + slot / 2 : 0
-  const tooltipWidth = 212
+  const tooltipWidth = 252
   const tooltipRows = hovered ? details(hovered.item).filter(Boolean) : []
-  const detailStart = 94
+  const detailStart = 108
   const tooltipLineCount = hovered ? hovered.segments.length + tooltipRows.length : 0
-  const tooltipHeight = detailStart + Math.max(tooltipLineCount - 1, 0) * 17 + 16
+  const tooltipHeight = detailStart + Math.max(tooltipLineCount - 1, 0) * 18 + 20
   const tooltipX = hovered
     ? clamp(
         focusX + 14 + tooltipWidth <= WIDTH - RIGHT ? focusX + 14 : focusX - tooltipWidth - 14,
@@ -301,29 +301,30 @@ export default function StackedBarChart({
                 : CHART_COLORS.emerald
             }
           >
-            <text x="14" y="20" fill={CHART_COLORS.axisStrong} fontSize="11">
+            <text x="16" y="22" fill={CHART_COLORS.axisStrong} fontSize="12" fontWeight="600">
               {formatX(hovered.item.bucket_start)}
             </text>
             <text
-              x="14"
-              y="38"
+              x="16"
+              y="40"
               fill={CHART_COLORS.axis}
-              fontSize="9"
+              fontSize="10"
               letterSpacing="0.08em"
+              textTransform="uppercase"
             >
               CHECK OUTCOMES
             </text>
-            <text x="14" y="58" fill={CHART_COLORS.text} fontSize="15" fontWeight="600">
+            <text x="16" y="66" fill={CHART_COLORS.text} fontSize="16" fontWeight="700">
               {formatValue(hovered.total)}
             </text>
-            <text x="14" y="75" fill={CHART_COLORS.axisStrong} fontSize="10">
+            <text x="16" y="86" fill={CHART_COLORS.axisStrong} fontSize="11" fontWeight="600">
               checks in this bucket
             </text>
             {hovered.segments.map((segment, index) => (
               <text
                 key={segment.key}
-                x="14"
-                y={detailStart + index * 17}
+                x="16"
+                y={detailStart + index * 18}
                 fill={segment.color}
                 fontSize="11"
                 fontWeight="600"
@@ -334,8 +335,8 @@ export default function StackedBarChart({
             {tooltipRows.map((row, index) => (
               <text
                 key={`${row}-${index}`}
-                x="14"
-                y={detailStart + (hovered.segments.length + index) * 17}
+                x="16"
+                y={detailStart + (hovered.segments.length + index) * 18}
                 fill={CHART_COLORS.muted}
                 fontSize="11"
               >

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 
+import { CheckIcon, ExternalLinkIcon } from '../common/Icons'
 import { formatOptional, formatTimestamp } from '../../utils/formatters'
 import { formatNotificationMessage } from '../../utils/notificationFormatters'
 import NotificationStatusBadge from './NotificationStatusBadge'
@@ -91,6 +92,7 @@ export default function NotificationItem({
               className="rounded-lg border border-sky-500/45 bg-sky-500/10 px-3 py-2 text-sm font-medium text-sky-300 transition hover:bg-sky-500/20 focus:outline-none focus:ring-2 focus:ring-sky-500 disabled:cursor-not-allowed disabled:opacity-50"
               aria-label={`Mark notification ${notification.id} as read`}
             >
+              <CheckIcon className="h-4 w-4 shrink-0 mr-1.5" aria-hidden="true" />
               {isMarking ? 'Marking...' : 'Mark as read'}
             </button>
           ) : null}
@@ -100,6 +102,7 @@ export default function NotificationItem({
             className="btn-secondary px-3 py-2"
             aria-label={`View notification details ${notification.id}`}
           >
+            <ExternalLinkIcon className="h-4 w-4 shrink-0 mr-1.5" aria-hidden="true" />
             View details
           </button>
         </div>

@@ -86,6 +86,48 @@
   }
 }
 
+@keyframes dropdown-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes dropdown-out {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.95) translateY(-4px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 .chart-frame {
   background: linear-gradient(180deg, rgba(13, 21, 37, 0.94) 0%, rgba(8, 13, 24, 0.98) 100%);
   box-shadow:
@@ -180,4 +222,52 @@
     animation: none !important;
     transition: none !important;
   }
+
+  .dropdown-panel,
+  .chart-tooltip {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .btn-interactive {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .card-hover {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.dropdown-panel {
+  animation: dropdown-in 120ms ease-out both;
+}
+
+.dropdown-panel-exit {
+  animation: dropdown-out 120ms ease-in both;
+}
+
+.chart-tooltip {
+  animation: fade-in 100ms ease-out both;
+}
+
+.btn-interactive {
+  transition: all 120ms ease;
+}
+
+.btn-interactive:active {
+  transform: scale(0.97);
+}
+
+.card-hover {
+  transition: all 140ms ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-1px);
+}
+
+.nav-transition {
+  transition: all 150ms ease;
 }

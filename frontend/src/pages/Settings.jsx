@@ -14,6 +14,7 @@ import { getApiErrorMessage } from '../api/axios'
 import Notice from '../components/common/Notice'
 import PageHeader from '../components/common/PageHeader'
 import DashboardLayout from '../layouts/DashboardLayout'
+import { LockIcon, MailIcon, ShieldIcon } from '../components/common/Icons'
 import { formatTimestamp } from '../utils/formatters'
 
 const EMPTY_PREFERENCES = {
@@ -334,14 +335,17 @@ export default function Settings() {
               </p>
               <div className="mt-5 grid gap-3 sm:grid-cols-3">
                 <div className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
+                  <LockIcon className="h-5 w-5 shrink-0 text-sky-400 mb-2" aria-hidden="true" />
                   <p className="text-sm font-semibold text-slate-100">Password</p>
                   <p className="mt-2 text-xs leading-5 text-slate-400">Email and password sign-in is available on the sign-in screen.</p>
                 </div>
                 <div className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
+                  <MailIcon className="h-5 w-5 shrink-0 text-sky-400 mb-2" aria-hidden="true" />
                   <p className="text-sm font-semibold text-slate-100">Google</p>
                   <p className="mt-2 text-xs leading-5 text-slate-400">Google OAuth sign-in is available on the sign-in and registration screens.</p>
                 </div>
                 <div className="rounded-lg border border-slate-800 bg-slate-950/40 p-4">
+                  <ShieldIcon className="h-5 w-5 shrink-0 text-sky-400 mb-2" aria-hidden="true" />
                   <p className="text-sm font-semibold text-slate-100">GitHub</p>
                   <p className="mt-2 text-xs leading-5 text-slate-400">GitHub OAuth sign-in is available on the sign-in and registration screens.</p>
                 </div>

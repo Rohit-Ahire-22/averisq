@@ -170,10 +170,10 @@ export default function LineChart({
     hovered && !isEmptyHover && variant === 'step' && colorForPoint
       ? uptimeTone(hovered.value)
       : null
-  const tooltipWidth = variant === 'bars' ? 204 : 216
-  const detailStart = tooltipStatus ? 94 : 76
+  const tooltipWidth = variant === 'bars' ? 240 : 252
+  const detailStart = tooltipStatus ? 108 : 90
   const tooltipHeight =
-    detailStart + Math.max(tooltipRows.length - 1, 0) * 17 + 16
+    detailStart + Math.max(tooltipRows.length - 1, 0) * 18 + 20
   const focusX = hovered
     ? variant === 'bars'
       ? LEFT + hovered.index * slot + slot / 2
@@ -603,43 +603,44 @@ export default function LineChart({
                 : tooltipStatus?.color || pointColor(hovered)
             }
           >
-            <text x="14" y="20" fill={CHART_COLORS.axisStrong} fontSize="11">
+            <text x="16" y="22" fill={CHART_COLORS.axisStrong} fontSize="12" fontWeight="600">
               {formatX(hovered.item.bucket_start)}
             </text>
             <text
-              x="14"
-              y="38"
+              x="16"
+              y="40"
               fill={CHART_COLORS.axis}
-              fontSize="9"
+              fontSize="10"
               letterSpacing="0.08em"
+              textTransform="uppercase"
             >
-              {label.toUpperCase()}
+              {label}
             </text>
             <text
-              x="14"
-              y="58"
+              x="16"
+              y="64"
               fill={
                 isEmptyHover
                   ? CHART_COLORS.axisStrong
                   : tooltipStatus?.color || color
               }
-              fontSize="14"
-              fontWeight="600"
+              fontSize="16"
+              fontWeight="700"
             >
               {isEmptyHover
                 ? 'No checks recorded'
                 : withUnit(formatValue(hovered.value), unit)}
             </text>
             {tooltipStatus ? (
-              <text x="14" y="75" fill={tooltipStatus.color} fontSize="10">
+              <text x="16" y="84" fill={tooltipStatus.color} fontSize="11" fontWeight="600">
                 {tooltipStatus.label}
               </text>
             ) : null}
             {tooltipRows.map((row, index) => (
               <text
                 key={`${row}-${index}`}
-                x="14"
-                y={detailStart + index * 17}
+                x="16"
+                y={detailStart + index * 18}
                 fill={CHART_COLORS.muted}
                 fontSize="11"
               >

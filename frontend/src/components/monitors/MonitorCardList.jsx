@@ -1,6 +1,11 @@
 import { Link } from 'react-router-dom'
 
 import {
+  EditIcon,
+  ExternalLinkIcon,
+  TrashIcon,
+} from '../common/Icons'
+import {
   getMonitorMethodCardClasses,
   MonitorMethodBadge,
   MonitorProtocolBadge,
@@ -66,7 +71,8 @@ export default function MonitorCardList({ monitors, onEdit, onDelete, busyId }) 
               aria-label={`View details for ${monitor.name}`}
               className="inline-flex flex-1 items-center justify-center rounded-lg bg-sky-500 px-3 py-2 text-center text-sm font-semibold text-slate-950 transition hover:bg-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-400"
             >
-              View Details
+              <ExternalLinkIcon className="h-4 w-4" aria-hidden="true" />
+              <span>View Details</span>
             </Link>
             <button
               type="button"
@@ -74,7 +80,8 @@ export default function MonitorCardList({ monitors, onEdit, onDelete, busyId }) 
               className="rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
               aria-label={`Edit ${monitor.name}`}
             >
-              Edit
+              <EditIcon className="h-4 w-4" aria-hidden="true" />
+              <span>Edit</span>
             </button>
             <button
               type="button"
@@ -83,6 +90,7 @@ export default function MonitorCardList({ monitors, onEdit, onDelete, busyId }) 
               className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-300 transition hover:bg-rose-500/20 focus:outline-none focus:ring-2 focus:ring-rose-500 disabled:cursor-not-allowed disabled:opacity-60"
               aria-label={`Delete ${monitor.name}`}
             >
+              <TrashIcon className="h-4 w-4" aria-hidden="true" />
               {busyId === monitor.id ? 'Deleting...' : 'Delete'}
             </button>
           </div>

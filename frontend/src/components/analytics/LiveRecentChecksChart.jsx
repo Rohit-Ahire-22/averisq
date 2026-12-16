@@ -78,9 +78,9 @@ export default function LiveRecentChecksChart({ checks = [], isLoading = false }
   const slot = plotWidth / Math.max(checks.length, 1)
   const xTickIndices = computeXTickIndices(checks.length, 4)
 
-  const tooltipWidth = 244
+  const tooltipWidth = 280
   const tooltipRows = hovered ? checkDetails(hovered.check) : []
-  const tooltipHeight = 86 + Math.max(tooltipRows.length - 1, 0) * 15 + 14
+  const tooltipHeight = 102 + Math.max(tooltipRows.length - 1, 0) * 16 + 16
   const hoveredX = hovered ? xFor(hovered.index) : 0
   const tooltipX = hovered
     ? clamp(
@@ -322,29 +322,29 @@ export default function LiveRecentChecksChart({ checks = [], isLoading = false }
             height={tooltipHeight}
             accent={hovered.check.is_success ? CHART_COLORS.emerald : CHART_COLORS.rose}
           >
-            <text x="14" y="20" fill={CHART_COLORS.axisStrong} fontSize="11">
+            <text x="16" y="22" fill={CHART_COLORS.axisStrong} fontSize="12" fontWeight="600">
               {formatTimestamp(hovered.check.checked_at)}
             </text>
-            <text x="14" y="39" fill={CHART_COLORS.text} fontSize="12" fontWeight="600">
+            <text x="16" y="42" fill={CHART_COLORS.text} fontSize="12" fontWeight="600">
               {hovered.check.monitor_name}
             </text>
             <text
-              x="14"
-              y="58"
+              x="16"
+              y="66"
               fill={hovered.check.is_success ? CHART_COLORS.emerald : CHART_COLORS.rose}
-              fontSize="12"
-              fontWeight="600"
+              fontSize="13"
+              fontWeight="700"
             >
               {`${statusLabel(hovered.check)} · ${formatLatency(hovered.value)}`}
             </text>
-            <text x="14" y="75" fill={CHART_COLORS.axis} fontSize="9" letterSpacing="0.08em">
+            <text x="16" y="86" fill={CHART_COLORS.axis} fontSize="10" letterSpacing="0.08em">
               PERSISTED RESULT
             </text>
             {tooltipRows.map((row, index) => (
               <text
                 key={`${row}-${index}`}
-                x="14"
-                y={91 + index * 15}
+                x="16"
+                y={102 + index * 16}
                 fill={CHART_COLORS.muted}
                 fontSize="10"
               >

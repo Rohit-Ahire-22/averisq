@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 
+import { ExternalLinkIcon } from '../common/Icons'
 import { formatIncidentDuration, formatOptional, formatTimestamp } from '../../utils/formatters'
 import IncidentStatusBadge from './IncidentStatusBadge'
 
@@ -71,6 +72,7 @@ export default function IncidentListItem({ incident, monitorName }) {
           className="btn-secondary shrink-0 px-3 py-2"
           aria-label={`View incident ${incident.id}`}
         >
+          <ExternalLinkIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
           View details
         </Link>
       </div>

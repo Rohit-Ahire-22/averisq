@@ -364,7 +364,10 @@ describe('Averisq frontend authentication', () => {
     renderApp('/dashboard')
 
     await screen.findByRole('heading', { name: 'Monitors' })
-    await user.click(screen.getByRole('button', { name: /log out/i }))
+
+    // Open the account menu dropdown to access the logout button
+    await user.click(screen.getByRole('button', { name: /account menu/i }))
+    await user.click(screen.getByTestId('account-menu-logout'))
 
     expect(
       await screen.findByRole('heading', { name: 'Sign in' }),
@@ -412,10 +415,13 @@ describe('Averisq frontend authentication', () => {
     renderApp('/dashboard')
 
     await screen.findByRole('heading', { name: 'Monitors' })
-    await screen.findByRole('button', { name: /log out/i })
+
+    // Open the account menu dropdown to access the logout button
+    await user.click(screen.getByRole('button', { name: /account menu/i }))
+    await screen.findByTestId('account-menu-logout')
     expect(WebSocket.instances).toHaveLength(1)
 
-    await user.click(screen.getByRole('button', { name: /log out/i }))
+    await user.click(screen.getByTestId('account-menu-logout'))
 
     expect(WebSocket.instances[0].readyState).toBe(3)
   })
