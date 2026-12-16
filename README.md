@@ -177,14 +177,11 @@ npm run build
 Browse the full technical documentation in [docs/README.md](docs/README.md):
 
 - [System Architecture & Diagrams](docs/architecture.md)
-- [Backend Guide](docs/backend.md)
-- [Frontend Guide](docs/frontend.md)
 - [API & WebSocket Reference](docs/api-reference.md)
 - [Database Schema & Migrations](docs/database-and-migrations.md)
 - [Security Controls](docs/security.md)
 - [Reliability, Workers & Guarantees](docs/reliability.md)
-- [Development, Testing & Deployment](docs/development-and-deployment.md)
-- [Owner's Technical Walkthrough](docs/owner-walkthrough.md)
+- [Deployment Guide](docs/deployment.md)
 
 ---
 
